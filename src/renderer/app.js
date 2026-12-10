@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const yns = window.yns;
+const api = window.yns;
 
 let state = { settings: null, versions: [], mods: [], running: false, busy: false };
 
@@ -15,7 +15,7 @@ const cleanError = (e) => String(e?.message || e).replace(/^Error invoking remot
 const gb = (mb) => `${(mb / 1024).toFixed(mb % 1024 ? 1 : 0)} GB`;
 
 async function save(patch) {
-  state.settings = await yns.saveSettings(patch);
+  state.settings = await api.saveSettings(patch);
   renderPlayButton();
 }
 
@@ -56,9 +56,9 @@ document.addEventListener('click', (e) => { if (!$('#theme-pop').contains(e.targ
 try { applyTheme(JSON.parse(localStorage.getItem('yns-theme')) || THEMES[0]); } catch { applyTheme(THEMES[0]); }
 
 // ---------- window controls ----------
-$('#btn-min').onclick = () => yns.minimize();
-$('#btn-max').onclick = () => yns.maximize();
-$('#btn-close').onclick = () => yns.close();
+$('#btn-min').onclick = () => api.minimize();
+$('#btn-max').onclick = () => api.maximize();
+$('#btn-close').onclick = () => api.close();
 
 // ---------- navigation ----------
 document.querySelectorAll('.nav').forEach((btn) => {
@@ -89,7 +89,7 @@ $('#btn-login').onclick = async () => {
   btn.querySelector('span').textContent = 'Waiting for Microsoft…';
   $('#login-error').classList.add('hidden');
   try {
-    showApp(await yns.login());
+    showApp(await api.login());
   } catch (e) {
     const msg = cleanError(e);
     if (!/cancel|closed/i.test(msg)) {
@@ -103,7 +103,7 @@ $('#btn-login').onclick = async () => {
 };
 
 $('#btn-logout').onclick = async () => {
-  await yns.logout();
+  await api.logout();
   showLogin();
 };
 
@@ -112,7 +112,7 @@ async function loadVersions() {
   if (state.versions.length) return;
   const sel = $('#version-select');
   try {
-    state.versions = await yns.versions();
+    state.versions = await api.versions();
   } catch {
     sel.innerHTML = '<option>Offline — could not load versions</option>';
     return;
@@ -159,7 +159,7 @@ $('#btn-play').onclick = async () => {
   $('.play-label').textContent = 'LAUNCHING';
   log(`[YNS] Launching ${state.settings.version}…`);
   try {
-    await yns.launch();
+    await api.launch();
   } catch (e) {
     const msg = cleanError(e);
     log(`[YNS] Error: ${msg}`);
@@ -180,19 +180,19 @@ function resetPlay() {
   renderPlayButton();
 }
 
-yns.onProgress(({ stage, pct }) => {
+api.onProgress(({ stage, pct }) => {
   $('#play-sub').textContent = `${stage}${pct ? ` · ${Math.round(pct * 100)}%` : ''}`;
   $('#play-bar').style.width = `${Math.min(100, Math.round((pct || 0) * 100))}%`;
 });
-yns.onLog(log);
-yns.onStarted(() => {
+api.onLog(log);
+api.onStarted(() => {
   state.running = true;
   $('.play-label').textContent = 'PLAYING';
   $('#play-sub').textContent = 'Have fun!';
   $('#play-bar').style.width = '100%';
   toast('Minecraft is starting — have fun!');
 });
-yns.onClosed((code) => {
+api.onClosed((code) => {
   log(`[YNS] Game closed (exit code ${code}).`);
   if (code && code !== 0) toast('Minecraft closed unexpectedly. Check the Console tab.', true);
   resetPlay();
@@ -214,7 +214,7 @@ function renderMods() {
     };
   });
 }
-$('#btn-mods-folder').onclick = () => yns.openFolder('mods');
+$('#btn-mods-folder').onclick = () => api.openFolder('mods');
 
 // ---------- Modrinth browser ----------
 const CATS = [['', 'All'], ['optimization', 'Performance'], ['utility', 'Utility'], ['decoration', 'Decoration'], ['adventure', 'Adventure'],
@@ -259,7 +259,7 @@ async function runSearch(reset) {
   if (reset) { browse.offset = 0; $('#mod-results').innerHTML = '<div class="skeleton"></div>'.repeat(4); }
   $('#mod-more').classList.add('hidden');
   try {
-    const res = await yns.searchMods({ query: browse.query, sort: browse.sort, category: browse.category, offset: browse.offset, limit: 20 });
+    const res = await api.searchMods({ query: browse.query, sort: browse.sort, category: browse.category, offset: browse.offset, limit: 20 });
     if (req !== browse.req) return;
     const html = res.hits.map(modRow).join('');
     if (reset) $('#mod-results').innerHTML = html || '<div class="empty">No Fabric mods found for this version. Try another search.</div>';
@@ -279,9 +279,9 @@ $('#mod-results').addEventListener('click', async (e) => {
   const id = btn.closest('.mr').dataset.id;
   btn.disabled = true;
   btn.textContent = 'Installing…';
-  const off = yns.onModProgress((stage) => (btn.textContent = stage.replace('Downloading ', '') + '…'));
+  const off = api.onModProgress((stage) => (btn.textContent = stage.replace('Downloading ', '') + '…'));
   try {
-    const res = await yns.installMod(id);
+    const res = await api.installMod(id);
     state.settings = res.settings;
     renderMods();
     renderPlayButton();
@@ -302,7 +302,7 @@ $('#mod-results').addEventListener('click', async (e) => {
 
 async function loadInstalled() {
   try {
-    const list = await yns.installedMods();
+    const list = await api.installedMods();
     browse.installedIds = new Set(list.filter((m) => m.id).map((m) => m.id));
     $('#installed-count').textContent = list.length ? `(${list.length})` : '';
     $('#installed-list').innerHTML = list.length ? list.map((m) => `<div class="mr glass">
@@ -315,7 +315,7 @@ async function loadInstalled() {
 $('#installed-list').addEventListener('click', async (e) => {
   const btn = e.target.closest('.btn-remove');
   if (!btn) return;
-  await yns.removeMod(btn.dataset.file);
+  await api.removeMod(btn.dataset.file);
   toast('Mod removed');
   loadInstalled();
   runSearch(true);
@@ -346,19 +346,19 @@ function renderSettings(totalRamMb, root, appVersion) {
   $('#java-path').onchange = (e) => save({ javaPath: e.target.value.trim() });
 
   $('#root-path').textContent = root;
-  $('#btn-root-folder').onclick = () => yns.openFolder('root');
+  $('#btn-root-folder').onclick = () => api.openFolder('root');
   $('#app-version').textContent = `v${appVersion}`;
 }
 
 // ---------- boot ----------
 (async function boot() {
-  const info = await yns.init();
+  const info = await api.init();
   state.settings = info.settings;
   state.mods = info.mods;
   renderMods();
   renderSettings(info.totalRamMb, info.root, info.appVersion);
   renderPlayButton();
 
-  const profile = await yns.restore();
+  const profile = await api.restore();
   if (profile) showApp(profile);
 })();
