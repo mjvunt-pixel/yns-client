@@ -6,7 +6,7 @@ one-click Fabric + performance mods, and automatic Java management.
 ![Home](screenshots/home.png)
 
 ## Features
-- **YNS HUD** (in game, Minecraft 1.21.4): press **Left Shift** to open the HUD menu. Toggle and drag
+- **YNS HUD** (in game, Minecraft 1.21.11): press **Left Shift** to open the HUD menu. Toggle and drag
   FPS, CPS, Ping, Coordinates (with direction + biome), Speed, Clock, Memory, Server, Keystrokes, Armor and Potions.
   You can change the menu key from the same menu.
 - **Team HUD**: see every teammate's name, coordinates, direction arrow + distance (or which dimension

@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const TOOLS = path.join(ROOT, '.build-tools');
 const MOD = path.join(ROOT, 'hud-mod');
 const OUT = path.join(ROOT, 'src', 'bundled', 'yns-hud.jar');
-const GRADLE_VERSION = '8.12';
+const GRADLE_VERSION = '9.2.1';
 
 const bar = (label) => (stage, pct) => {
   const text = typeof stage === 'number' ? label : stage;
@@ -58,7 +58,7 @@ async function ensureGradle() {
   const jar = fs.readdirSync(libs).find((f) => f.endsWith('.jar') && !f.includes('sources'));
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.copyFileSync(path.join(libs, jar), OUT);
-  console.log(`\nDone! YNS HUD saved to ${path.relative(ROOT, OUT)}. Run "npm start" and pick Minecraft 1.21.4.`);
+  console.log(`\nDone! YNS HUD saved to ${path.relative(ROOT, OUT)}. Run "npm start" and pick Minecraft 1.21.11.`);
 })().catch((e) => {
   console.error('\n' + (e.stack || e));
   process.exit(1);

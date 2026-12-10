@@ -32,7 +32,7 @@ public class TeamElement extends HudElement {
         String myDim = mc.world.getRegistryKey().getValue().getPath();
         List<Row> rows = new ArrayList<>();
         float myHp = me.getHealth() + me.getAbsorptionAmount();
-        rows.add(new Row(me.getGameProfile().getName(), Draw.WHITE, coords(me.getBlockX(), me.getBlockY(), me.getBlockZ()),
+        rows.add(new Row(mc.getSession().getUsername(), Draw.WHITE, coords(me.getBlockX(), me.getBlockY(), me.getBlockZ()),
             "you", Draw.MUTED, hp(myHp), hpColor(myHp), me.getInventory().count(Items.TOTEM_OF_UNDYING) == 0 ? "no totem" : ""));
 
         List<TeamClient.Member> members = TeamClient.members();

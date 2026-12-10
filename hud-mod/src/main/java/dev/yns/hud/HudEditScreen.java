@@ -1,7 +1,9 @@
 package dev.yns.hud;
 
 import dev.yns.hud.element.HudElement;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.InputUtil;
@@ -62,7 +64,7 @@ public class HudEditScreen extends Screen {
     }
 
     private Text keyLabel() {
-        return Text.literal("Menu: ").append(InputUtil.fromKeyCode(HudConfig.get().menuKey, 0).getLocalizedText());
+        return Text.literal("Menu: ").append(InputUtil.fromKeyCode(new KeyInput(HudConfig.get().menuKey, 0, 0)).getLocalizedText());
     }
 
     @Override
@@ -83,7 +85,7 @@ public class HudEditScreen extends Screen {
             if (!s.enabled) continue;
             int x = HudManager.resolveX(s, e, width), y = HudManager.resolveY(s, e, height);
             boolean hover = e == dragging || inside(e, s, mouseX, mouseY);
-            ctx.drawBorder(x - 1, y - 1, e.width + 2, e.height + 2, hover ? Draw.CYAN : 0x66FFFFFF);
+            ctx.drawStrokedRectangle(x - 1, y - 1, e.width + 2, e.height + 2, hover ? Draw.CYAN : 0x66FFFFFF);
         }
     }
 
@@ -93,8 +95,9 @@ public class HudEditScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mx = click.x(), my = click.y();
+        if (click.button() == 0) {
             HudConfig cfg = HudConfig.get();
             for (int i = HudManager.ELEMENTS.size() - 1; i >= 0; i--) {
                 HudElement e = HudManager.ELEMENTS.get(i);
@@ -107,11 +110,12 @@ public class HudEditScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    public boolean mouseDragged(Click click, double dx, double dy) {
+        double mx = click.x(), my = click.y();
         if (dragging != null) {
             HudConfig.Slot s = HudConfig.get().slot(dragging);
             int x = Math.max(0, Math.min((int) mx - dragOffX, width - dragging.width));
@@ -121,21 +125,22 @@ public class HudEditScreen extends Screen {
             s.y = y;
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.mouseDragged(click, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(Click click) {
         if (dragging != null) {
             dragging = null;
             HudConfig.get().save();
             return true;
         }
-        return super.mouseReleased(mx, my, button);
+        return super.mouseReleased(click);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
         HudConfig cfg = HudConfig.get();
         if (listeningForKey) {
             listeningForKey = false;
@@ -150,7 +155,7 @@ public class HudEditScreen extends Screen {
             close();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override

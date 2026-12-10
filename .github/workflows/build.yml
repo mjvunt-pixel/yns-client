@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.12' }
+        with: { gradle-version: '9.2.1' }
       - run: gradle build --no-daemon
         working-directory: hud-mod
       - run: mkdir -p out && cp hud-mod/build/libs/yns-hud-[0-9]*.jar out/yns-hud.jar

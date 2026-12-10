@@ -117,9 +117,9 @@ async function loadVersions() {
     sel.innerHTML = '<option>Offline — could not load versions</option>';
     return;
   }
-  sel.innerHTML = state.versions.map((v) => `<option value="${v.id}">${v.id}${v.id === '1.21.4' ? '  · YNS HUD' : v === state.versions[0] ? '  · Latest' : ''}</option>`).join('');
+  sel.innerHTML = state.versions.map((v) => `<option value="${v.id}">${v.id}${v.id === '1.21.11' ? '  · YNS HUD' : v === state.versions[0] ? '  · Latest' : ''}</option>`).join('');
   const preferred = state.versions.find((v) => v.id === state.settings.version)
-    || state.versions.find((v) => v.id === '1.21.4') // the version YNS HUD supports
+    || state.versions.find((v) => v.id === '1.21.11') // the version YNS HUD supports
     || state.versions[0];
   sel.value = preferred.id;
   if (state.settings.version !== preferred.id) await save({ version: preferred.id });
