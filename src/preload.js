@@ -19,6 +19,11 @@ contextBridge.exposeInMainWorld('yns', {
   saveSettings: (s) => ipcRenderer.invoke('settings:save', s),
   openFolder: (which) => ipcRenderer.invoke('folder:open', which),
   launch: () => ipcRenderer.invoke('game:launch'),
+  searchMods: (opts) => ipcRenderer.invoke('modrinth:search', opts),
+  installMod: (id) => ipcRenderer.invoke('modrinth:install', id),
+  installedMods: () => ipcRenderer.invoke('mods:installed'),
+  removeMod: (file) => ipcRenderer.invoke('mods:remove', file),
+  onModProgress: on('mods:progress'),
 
   onProgress: on('launch:progress'),
   onLog: on('game:log'),

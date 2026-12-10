@@ -10,6 +10,7 @@ const { getJson } = require('./lib/net');
 const { ensureJava, javaMajorFor, cmpVersion } = require('./lib/java');
 const { ensureFabric, fabricGameVersions } = require('./lib/fabric');
 const { MOD_CATALOG, syncMods } = require('./lib/mods');
+const modrinth = require('./lib/modrinth');
 
 const ROOT = path.join(app.getPath('appData'), '.ynsclient');
 const auth = new Auth('select_account');
@@ -70,12 +71,51 @@ async function finishLogin(session) {
   return profile;
 }
 
-ipcMain.handle('auth:login', async () => {
-  // Opens Microsoft's official sign-in page. YNS never sees your password.
-  const session = await auth.launch('electron', {
-    width: 520, height: 680, parent: win, modal: true, autoHideMenuBar: true, backgroundColor: '#ffffff'
+// Opens Microsoft's official sign-in page in its own window and waits for the login code.
+// YNS never sees your password: it only receives the one-time code Microsoft hands back.
+function microsoftSignIn() {
+  return new Promise((resolve, reject) => {
+    const redirect = auth.token.redirect;
+    const login = new BrowserWindow({
+      width: 520, height: 700, parent: win, modal: true, show: true,
+      autoHideMenuBar: true, title: 'Sign in with Microsoft', backgroundColor: '#ffffff',
+      webPreferences: { partition: 'persist:microsoft-login', contextIsolation: true, nodeIntegration: false, sandbox: true }
+    });
+    login.setMenu(null);
+    let finished = false;
+    const check = (url) => {
+      if (finished || !url || !url.startsWith(redirect)) return;
+      finished = true;
+      const params = new URL(url).searchParams;
+      const code = params.get('code');
+      if (code) resolve(code);
+      else reject(new Error(params.get('error') === 'access_denied' ? 'cancelled' : `Microsoft sign-in failed: ${params.get('error_description') || params.get('error')}`));
+      setImmediate(() => { if (!login.isDestroyed()) login.close(); });
+    };
+    login.webContents.on('will-redirect', (_e, url) => check(url));
+    login.webContents.on('will-navigate', (_e, url) => check(url));
+    login.webContents.on('did-navigate', (_e, url) => check(url));
+    login.webContents.on('did-redirect-navigation', (_e, url) => check(url));
+    login.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+    login.on('closed', () => { if (!finished) { finished = true; reject(new Error('cancelled')); } });
+    login.loadURL(auth.createLink()).catch(() => {}); // the final redirect aborts the load; that's expected
   });
-  return finishLogin(session);
+}
+
+ipcMain.handle('auth:login', async () => {
+  const code = await microsoftSignIn();
+  try {
+    return await finishLogin(await auth.login(code));
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (/error\.auth\.minecraft\.(profile|entitlements)|doesn't own/i.test(msg)) {
+      throw new Error("This Microsoft account doesn't own Minecraft: Java Edition.");
+    }
+    if (/xsts|xbox/i.test(msg)) {
+      throw new Error('Xbox sign-in failed. Open minecraft.net, sign in once and make sure your account has an Xbox profile, then try again.');
+    }
+    throw new Error(`Sign-in failed: ${msg}`);
+  }
 });
 
 ipcMain.handle('auth:restore', async () => {
@@ -129,6 +169,28 @@ ipcMain.handle('folder:open', (_e, which) => {
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
 });
+
+// ---------- Modrinth browser ----------
+// Browser mods are Fabric mods, so they go in the version's Fabric instance.
+const modsDirFor = (version) => path.join(ROOT, 'instances', `${version}-fabric`, 'mods');
+
+ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search({ ...opts, version: store.get('settings').version }));
+
+ipcMain.handle('modrinth:install', async (_e, projectId) => {
+  const settings = store.get('settings');
+  const res = await modrinth.install({
+    projectId, version: settings.version, modsDir: modsDirFor(settings.version),
+    onProgress: (stage) => send('mods:progress', stage)
+  });
+  // Installed mods need Fabric; mods from the YNS pack are just switched on there.
+  const mods = { ...settings.mods };
+  for (const id of res.enabledPack) mods[id] = true;
+  store.set('settings', { ...settings, fabric: true, mods });
+  return { ...res, settings: store.get('settings') };
+});
+
+ipcMain.handle('mods:installed', () => modrinth.listInstalled(modsDirFor(store.get('settings').version)));
+ipcMain.handle('mods:remove', (_e, file) => modrinth.remove({ modsDir: modsDirFor(store.get('settings').version), file }));
 
 // ---------- launching ----------
 ipcMain.handle('game:launch', async () => {

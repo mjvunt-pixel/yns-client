@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' https://mc-heads.net data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+        content="default-src 'self'; img-src 'self' https://mc-heads.net https://cdn.modrinth.com data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
   <title>YNS Client</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,10 +16,11 @@
   <!-- Title bar -->
   <header class="titlebar">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#4fd8ff"/></linearGradient></defs><path fill="url(#lg)" d="M32 2l7.5 20.5L60 32l-20.5 7.5L32 62l-7.5-22.5L2 32l22.5-9.5z"/><circle cx="32" cy="32" r="6" fill="#0b0b16"/></svg>
+      <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="lg-a"/><stop offset="1" class="lg-b"/></linearGradient></defs><path fill="url(#lg)" d="M32 2l7.5 20.5L60 32l-20.5 7.5L32 62l-7.5-22.5L2 32l22.5-9.5z"/><circle cx="32" cy="32" r="6" fill="#0b0b16"/></svg>
       <span>YNS <b>CLIENT</b></span>
     </div>
     <div class="win-controls">
+      <button id="btn-theme" class="theme-btn" title="Change colour"><span></span></button>
       <button id="btn-min" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
       <button id="btn-max" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1"/></svg></button>
       <button id="btn-close" class="close" title="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
@@ -101,10 +102,40 @@
       <!-- MODS -->
       <div class="page hidden" id="page-mods">
         <div class="page-head">
-          <div><h2>Mods</h2><p class="muted">Toggle what's in your YNS mod pack. Downloaded from Modrinth for your chosen version.</p></div>
+          <div><h2>Mods</h2><p class="muted" id="mods-for">Fabric mods for your selected version.</p></div>
           <button class="btn-ghost" id="btn-mods-folder">Open mods folder</button>
         </div>
-        <div class="mod-grid" id="mod-grid"></div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="browse">Browse Modrinth</button>
+          <button class="tab" data-tab="installed">Installed <span id="installed-count"></span></button>
+          <button class="tab" data-tab="pack">YNS pack</button>
+        </div>
+
+        <div class="tabpane" id="tab-browse">
+          <div class="search-row">
+            <input type="search" id="mod-search" placeholder="Search mods: minimap, zoom, voice chat..." />
+            <select id="mod-sort">
+              <option value="relevance">Relevance</option>
+              <option value="downloads">Most downloaded</option>
+              <option value="follows">Most followed</option>
+              <option value="newest">Newest</option>
+              <option value="updated">Recently updated</option>
+            </select>
+          </div>
+          <div class="chips" id="mod-cats"></div>
+          <div class="results" id="mod-results"></div>
+          <div class="more-row"><span class="muted" id="mod-total"></span><button class="btn-ghost hidden" id="mod-more">Load more</button></div>
+        </div>
+
+        <div class="tabpane hidden" id="tab-installed">
+          <p class="muted small-note">Mods you installed from Modrinth, plus any .jar you dropped into the mods folder yourself.</p>
+          <div class="results" id="installed-list"></div>
+        </div>
+
+        <div class="tabpane hidden" id="tab-pack">
+          <p class="muted small-note">The YNS pack downloads these for your version every time you press Play.</p>
+          <div class="mod-grid" id="mod-grid"></div>
+        </div>
       </div>
 
       <!-- CONSOLE -->
@@ -145,6 +176,12 @@
       </div>
     </main>
   </section>
+
+  <div id="theme-pop" class="theme-pop hidden">
+    <h4>Launcher colour</h4>
+    <div class="swatches" id="swatches"></div>
+    <div class="custom">Custom <input type="color" id="c1" title="Colour 1" /> <input type="color" id="c2" title="Colour 2" /></div>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <script src="app.js"></script>

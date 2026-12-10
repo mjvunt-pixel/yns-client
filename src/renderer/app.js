@@ -27,6 +27,34 @@ function log(line) {
   if (atBottom) c.scrollTop = c.scrollHeight;
 }
 
+// ---------- colour themes ----------
+const THEMES = [
+  { name: 'Nova', a: '#a77bff', b: '#4fd8ff' },
+  { name: 'Crimson', a: '#ff3b5c', b: '#ff9f43' },
+  { name: 'Emerald', a: '#1fd17a', b: '#3ee6d0' },
+  { name: 'Ocean', a: '#2f7bff', b: '#35e0ff' },
+  { name: 'Sunset', a: '#ff6a3d', b: '#ffd23f' },
+  { name: 'Sakura', a: '#ff6fb5', b: '#c59bff' },
+  { name: 'Gold', a: '#ffb627', b: '#fff1a8' },
+  { name: 'Ice', a: '#9fb4ff', b: '#e6f0ff' }
+];
+function applyTheme(t) {
+  document.documentElement.style.setProperty('--purple', t.a);
+  document.documentElement.style.setProperty('--cyan', t.b);
+  $('#c1').value = t.a;
+  $('#c2').value = t.b;
+  document.querySelectorAll('.swatch').forEach((el) => el.classList.toggle('on', el.dataset.a === t.a && el.dataset.b === t.b));
+  try { localStorage.setItem('yns-theme', JSON.stringify(t)); } catch {}
+}
+$('#swatches').innerHTML = THEMES.map((t) =>
+  `<button class="swatch" data-a="${t.a}" data-b="${t.b}" style="background:linear-gradient(135deg,${t.a},${t.b})">${t.name}</button>`).join('');
+document.querySelectorAll('.swatch').forEach((el) => (el.onclick = () => applyTheme({ a: el.dataset.a, b: el.dataset.b })));
+$('#c1').oninput = () => applyTheme({ a: $('#c1').value, b: $('#c2').value });
+$('#c2').oninput = () => applyTheme({ a: $('#c1').value, b: $('#c2').value });
+$('#btn-theme').onclick = (e) => { e.stopPropagation(); $('#theme-pop').classList.toggle('hidden'); };
+document.addEventListener('click', (e) => { if (!$('#theme-pop').contains(e.target)) $('#theme-pop').classList.add('hidden'); });
+try { applyTheme(JSON.parse(localStorage.getItem('yns-theme')) || THEMES[0]); } catch { applyTheme(THEMES[0]); }
+
 // ---------- window controls ----------
 $('#btn-min').onclick = () => yns.minimize();
 $('#btn-max').onclick = () => yns.maximize();
@@ -96,9 +124,17 @@ async function loadVersions() {
   sel.value = preferred.id;
   if (state.settings.version !== preferred.id) await save({ version: preferred.id });
   renderPlayButton();
+  refreshModsPage();
 }
 
-$('#version-select').onchange = (e) => save({ version: e.target.value });
+$('#version-select').onchange = async (e) => {
+  await save({ version: e.target.value });
+  refreshModsPage();
+};
+function refreshModsPage() {
+  $('#mods-for').textContent = `Fabric mods for Minecraft ${state.settings.version}. Installing a mod turns on Fabric for you.`;
+  loadInstalled().then(() => runSearch(true));
+}
 $('#fabric-toggle').onchange = (e) => save({ fabric: e.target.checked });
 
 function renderPlayButton() {
@@ -179,6 +215,111 @@ function renderMods() {
   });
 }
 $('#btn-mods-folder').onclick = () => yns.openFolder('mods');
+
+// ---------- Modrinth browser ----------
+const CATS = [['', 'All'], ['optimization', 'Performance'], ['utility', 'Utility'], ['decoration', 'Decoration'], ['adventure', 'Adventure'],
+  ['equipment', 'Equipment'], ['library', 'Library'], ['magic', 'Magic'], ['management', 'Management'], ['social', 'Social'],
+  ['storage', 'Storage'], ['technology', 'Technology'], ['worldgen', 'World gen']];
+const browse = { query: '', sort: 'relevance', category: '', offset: 0, total: 0, req: 0, installedIds: new Set() };
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeIcon = (u) => (/^https:\/\/cdn\.modrinth\.com\//.test(u || '') ? u : '');
+const short = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n));
+const iconHtml = (m) => safeIcon(m.icon) ? `<img src="${esc(safeIcon(m.icon))}" alt="" loading="lazy" />` : `<div class="noicon">${esc((m.title || '?')[0])}</div>`;
+
+$('#mod-cats').innerHTML = CATS.map(([id, label]) => `<button class="chip${id === '' ? ' on' : ''}" data-cat="${id}">${label}</button>`).join('');
+document.querySelectorAll('.chip').forEach((c) => (c.onclick = () => {
+  document.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === c));
+  browse.category = c.dataset.cat;
+  runSearch(true);
+}));
+let searchTimer;
+$('#mod-search').oninput = (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { browse.query = e.target.value.trim(); runSearch(true); }, 300); };
+$('#mod-sort').onchange = (e) => { browse.sort = e.target.value; runSearch(true); };
+$('#mod-more').onclick = () => runSearch(false);
+
+document.querySelectorAll('.tab').forEach((t) => (t.onclick = () => {
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
+  document.querySelectorAll('.tabpane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${t.dataset.tab}`));
+  if (t.dataset.tab === 'installed') loadInstalled();
+}));
+
+function modRow(m) {
+  const done = browse.installedIds.has(m.id) || !!state.settings.mods[m.slug];
+  return `<div class="mr glass" data-id="${esc(m.id)}">
+    ${iconHtml(m)}
+    <div><h3>${esc(m.title)} <small>by ${esc(m.author)}</small></h3><p>${esc(m.description)}</p>
+      <div class="stats"><span>⬇ ${short(m.downloads)}</span><span>♥ ${short(m.follows)}</span><span>Updated ${esc(new Date(m.updated).toLocaleDateString())}</span></div></div>
+    <div class="mr-act"><button class="btn-install${done ? ' done' : ''}" ${done ? 'disabled' : ''}>${done ? '✓ Installed' : 'Install'}</button></div>
+  </div>`;
+}
+
+async function runSearch(reset) {
+  if (!state.settings.version) return;
+  const req = ++browse.req;
+  if (reset) { browse.offset = 0; $('#mod-results').innerHTML = '<div class="skeleton"></div>'.repeat(4); }
+  $('#mod-more').classList.add('hidden');
+  try {
+    const res = await yns.searchMods({ query: browse.query, sort: browse.sort, category: browse.category, offset: browse.offset, limit: 20 });
+    if (req !== browse.req) return;
+    const html = res.hits.map(modRow).join('');
+    if (reset) $('#mod-results').innerHTML = html || '<div class="empty">No Fabric mods found for this version. Try another search.</div>';
+    else $('#mod-results').insertAdjacentHTML('beforeend', html);
+    browse.offset += res.hits.length;
+    browse.total = res.total;
+    $('#mod-total').textContent = `Showing ${browse.offset} of ${res.total.toLocaleString()} mods for ${state.settings.version}`;
+    $('#mod-more').classList.toggle('hidden', browse.offset >= res.total);
+  } catch (e) {
+    if (req === browse.req) $('#mod-results').innerHTML = `<div class="empty">Couldn't reach Modrinth. Check your internet and try again.</div>`;
+  }
+}
+
+$('#mod-results').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.btn-install');
+  if (!btn || btn.disabled) return;
+  const id = btn.closest('.mr').dataset.id;
+  btn.disabled = true;
+  btn.textContent = 'Installing…';
+  const off = yns.onModProgress((stage) => (btn.textContent = stage.replace('Downloading ', '') + '…'));
+  try {
+    const res = await yns.installMod(id);
+    state.settings = res.settings;
+    renderMods();
+    renderPlayButton();
+    browse.installedIds.add(id);
+    btn.classList.add('done');
+    btn.textContent = '✓ Installed';
+    const extra = res.installed.length > 1 ? ` (+ ${res.installed.length - 1} needed mod${res.installed.length > 2 ? 's' : ''})` : '';
+    toast(res.installed.length ? `Installed ${res.installed[0]}${extra}` : 'Turned on in your YNS pack');
+    loadInstalled();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Install';
+    toast(cleanError(err), true);
+  } finally {
+    off();
+  }
+});
+
+async function loadInstalled() {
+  try {
+    const list = await yns.installedMods();
+    browse.installedIds = new Set(list.filter((m) => m.id).map((m) => m.id));
+    $('#installed-count').textContent = list.length ? `(${list.length})` : '';
+    $('#installed-list').innerHTML = list.length ? list.map((m) => `<div class="mr glass">
+        ${iconHtml(m)}
+        <div><h3>${esc(m.title)} ${m.manual ? '<small>added by you</small>' : '<small>from Modrinth</small>'}</h3><p>${esc(m.file)}</p></div>
+        <div class="mr-act"><button class="btn-remove" data-file="${esc(m.file)}">Remove</button></div>
+      </div>`).join('') : '<div class="empty">No extra mods yet. Find some in Browse Modrinth, or drop .jar files into the mods folder.</div>';
+  } catch {}
+}
+$('#installed-list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.btn-remove');
+  if (!btn) return;
+  await yns.removeMod(btn.dataset.file);
+  toast('Mod removed');
+  loadInstalled();
+  runSearch(true);
+});
 
 // ---------- console ----------
 $('#btn-clear-log').onclick = () => ($('#console').textContent = '');
