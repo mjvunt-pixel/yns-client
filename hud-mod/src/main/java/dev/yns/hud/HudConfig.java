@@ -1,0 +1,66 @@
+package dev.yns.hud;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.yns.hud.element.HudElement;
+import net.fabricmc.loader.api.FabricLoader;
+import org.lwjgl.glfw.GLFW;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class HudConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("yns-hud.json");
+    private static HudConfig instance;
+
+    public int menuKey = GLFW.GLFW_KEY_LEFT_SHIFT;
+    public Map<String, Slot> elements = new LinkedHashMap<>();
+    public boolean teamEnabled = false;
+    public String teamServer = "";
+    public String teamCode = "";
+
+    public static class Slot {
+        public boolean enabled;
+        public int x, y;      // x < 0 means "anchored to the right edge"
+    }
+
+    public static HudConfig get() {
+        if (instance == null) {
+            try {
+                instance = Files.exists(FILE) ? GSON.fromJson(Files.readString(FILE), HudConfig.class) : null;
+            } catch (Exception e) {
+                instance = null;
+            }
+            if (instance == null) instance = new HudConfig();
+            if (instance.elements == null) instance.elements = new LinkedHashMap<>();
+            if (instance.teamServer == null) instance.teamServer = "";
+            if (instance.teamCode == null) instance.teamCode = "";
+        }
+        return instance;
+    }
+
+    public Slot slot(HudElement e) {
+        return elements.computeIfAbsent(e.id, id -> {
+            Slot s = new Slot();
+            s.enabled = e.enabledByDefault;
+            s.x = e.defaultX;
+            s.y = e.defaultY;
+            return s;
+        });
+    }
+
+    public void resetPositions() {
+        elements.clear();
+        save();
+    }
+
+    public void save() {
+        try {
+            Files.createDirectories(FILE.getParent());
+            Files.writeString(FILE, GSON.toJson(this));
+        } catch (Exception ignored) {}
+    }
+}

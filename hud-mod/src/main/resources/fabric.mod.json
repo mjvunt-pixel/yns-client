@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "yns-hud",
+  "version": "${version}",
+  "name": "YNS HUD",
+  "description": "The YNS Client HUD. Press the menu key (Left Shift by default) to toggle and move HUD elements.",
+  "authors": ["YNS Client"],
+  "license": "MIT",
+  "icon": "assets/yns-hud/icon.png",
+  "environment": "client",
+  "mixins": ["yns-hud.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
+  }
+}

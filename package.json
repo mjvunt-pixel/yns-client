@@ -1,0 +1,75 @@
+{
+  "name": "yns-client",
+  "productName": "YNS Client",
+  "version": "1.0.0",
+  "description": "A sleek Minecraft launcher with Microsoft login, Fabric and performance mods.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-hud": "node scripts/build-hud.js",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "dev.yns.client",
+    "productName": "YNS Client",
+    "icon": "src/renderer/icon.png",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "artifactName": "YNS-Client-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico",
+      "artifactName": "YNS-Client-${version}-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "YNS Client",
+      "artifactName": "YNS-Client-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.games",
+      "artifactName": "YNS-Client-${version}-Mac.${ext}"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Game",
+      "artifactName": "YNS-Client-${version}-Linux.${ext}"
+    },
+    "afterPack": "scripts/after-pack.js",
+    "publish": null,
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "extract-zip": "^2.0.1",
+    "minecraft-launcher-core": "^3.18.2",
+    "msmc": "^5.0.5",
+    "tar": "^8.1.7"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "resedit": "^3.1.1"
+  },
+  "author": "YNS Client"
+}

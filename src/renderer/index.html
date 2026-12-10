@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' https://mc-heads.net data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>YNS Client</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grid"></div>
+  </div>
+
+  <!-- Title bar -->
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#4fd8ff"/></linearGradient></defs><path fill="url(#lg)" d="M32 2l7.5 20.5L60 32l-20.5 7.5L32 62l-7.5-22.5L2 32l22.5-9.5z"/><circle cx="32" cy="32" r="6" fill="#0b0b16"/></svg>
+      <span>YNS <b>CLIENT</b></span>
+    </div>
+    <div class="win-controls">
+      <button id="btn-min" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button id="btn-max" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1"/></svg></button>
+      <button id="btn-close" class="close" title="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <!-- Login screen -->
+  <section id="login" class="screen">
+    <div class="login-card glass">
+      <svg class="logo big" viewBox="0 0 64 64"><path fill="url(#lg)" d="M32 2l7.5 20.5L60 32l-20.5 7.5L32 62l-7.5-22.5L2 32l22.5-9.5z"/><circle cx="32" cy="32" r="6" fill="#0b0b16"/></svg>
+      <h1>Welcome to <span class="grad">YNS</span></h1>
+      <p class="muted">Faster FPS, cleaner launcher, one click to play.</p>
+      <button id="btn-login" class="btn-ms">
+        <svg viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+        <span>Sign in with Microsoft</span>
+      </button>
+      <p id="login-error" class="error hidden"></p>
+      <p class="fine">You sign in on Microsoft's official page. YNS never sees your password.</p>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="app" class="screen hidden">
+    <nav class="sidebar glass">
+      <button class="nav active" data-page="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Play</span></button>
+      <button class="nav" data-page="mods"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 12l9-5M12 12v10M12 12L3 7"/></svg><span>Mods</span></button>
+      <button class="nav" data-page="console"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg><span>Console</span></button>
+      <button class="nav" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button>
+      <div class="spacer"></div>
+      <div class="account">
+        <img id="avatar" alt="" />
+        <div class="acc-text"><b id="acc-name">Player</b><button id="btn-logout">Sign out</button></div>
+      </div>
+    </nav>
+
+    <main class="content">
+      <!-- HOME -->
+      <div class="page" id="page-home">
+        <div class="hero glass">
+          <div class="hero-art">
+            <svg class="cube c1" viewBox="0 0 100 100"><polygon class="t" points="50,4 94,27 50,50 6,27"/><polygon class="l" points="6,27 50,50 50,96 6,73"/><polygon class="r" points="94,27 50,50 50,96 94,73"/></svg>
+            <svg class="cube c2" viewBox="0 0 100 100"><polygon class="t" points="50,4 94,27 50,50 6,27"/><polygon class="l" points="6,27 50,50 50,96 6,73"/><polygon class="r" points="94,27 50,50 50,96 94,73"/></svg>
+            <svg class="cube c3" viewBox="0 0 100 100"><polygon class="t" points="50,4 94,27 50,50 6,27"/><polygon class="l" points="6,27 50,50 50,96 6,73"/><polygon class="r" points="94,27 50,50 50,96 94,73"/></svg>
+            <svg class="cube c4" viewBox="0 0 100 100"><polygon class="t" points="50,4 94,27 50,50 6,27"/><polygon class="l" points="6,27 50,50 50,96 6,73"/><polygon class="r" points="94,27 50,50 50,96 94,73"/></svg>
+          </div>
+          <div class="hero-text">
+            <p class="eyebrow">Welcome back</p>
+            <h2 id="hero-name">Player</h2>
+            <p class="muted">Ready when you are. Your mods are synced automatically on launch.</p>
+          </div>
+        </div>
+
+        <div class="play-row">
+          <div class="picker glass">
+            <label>Version</label>
+            <select id="version-select"><option>Loading…</option></select>
+          </div>
+          <div class="picker glass toggle-box">
+            <div>
+              <label>YNS mod pack</label>
+              <small id="fabric-note" class="muted">Fabric + performance mods</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="fabric-toggle" /><span></span></label>
+          </div>
+          <button id="btn-play" class="play">
+            <span class="play-label">PLAY</span>
+            <span class="play-sub" id="play-sub">Minecraft</span>
+            <div class="play-progress"><div id="play-bar"></div></div>
+          </button>
+        </div>
+
+        <div class="cards">
+          <div class="card glass"><div class="ic purple">⚡</div><b>Up to 3× FPS</b><p class="muted">Sodium, Lithium and FerriteCore tuned out of the box. Java is handled for you.</p></div>
+          <div class="card glass"><div class="ic cyan">⌨</div><b>YNS HUD</b><p class="muted">Press <kbd>Left Shift</kbd> in game to toggle and drag FPS, CPS, keystrokes, armor and more.</p></div>
+          <div class="card glass"><div class="ic pink">🔒</div><b>Secure sign-in</b><p class="muted">Official Microsoft login, token locked by your OS keychain.</p></div>
+        </div>
+      </div>
+
+      <!-- MODS -->
+      <div class="page hidden" id="page-mods">
+        <div class="page-head">
+          <div><h2>Mods</h2><p class="muted">Toggle what's in your YNS mod pack. Downloaded from Modrinth for your chosen version.</p></div>
+          <button class="btn-ghost" id="btn-mods-folder">Open mods folder</button>
+        </div>
+        <div class="mod-grid" id="mod-grid"></div>
+      </div>
+
+      <!-- CONSOLE -->
+      <div class="page hidden" id="page-console">
+        <div class="page-head">
+          <div><h2>Console</h2><p class="muted">Live output from the launcher and the game.</p></div>
+          <button class="btn-ghost" id="btn-clear-log">Clear</button>
+        </div>
+        <pre class="console glass" id="console"></pre>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page hidden" id="page-settings">
+        <div class="page-head"><div><h2>Settings</h2><p class="muted">Changes save automatically.</p></div></div>
+        <div class="settings">
+          <div class="setting glass">
+            <div><b>Memory</b><p class="muted">How much RAM Minecraft can use. 4–6 GB is plenty for most players.</p></div>
+            <div class="ram"><input type="range" id="ram" min="1024" step="512" /><span id="ram-val">4 GB</span></div>
+          </div>
+          <div class="setting glass">
+            <div><b>Game resolution</b><p class="muted">Window size when the game starts.</p></div>
+            <div class="res"><input type="number" id="res-w" min="640" /> × <input type="number" id="res-h" min="480" /></div>
+          </div>
+          <div class="setting glass">
+            <div><b>Hide launcher while playing</b><p class="muted">YNS comes back when you close the game.</p></div>
+            <label class="switch"><input type="checkbox" id="close-on-launch" /><span></span></label>
+          </div>
+          <div class="setting glass">
+            <div><b>Custom Java path</b><p class="muted">Leave empty to let YNS manage Java for you.</p></div>
+            <input type="text" id="java-path" placeholder="Automatic" />
+          </div>
+          <div class="setting glass">
+            <div><b>Game folder</b><p class="muted" id="root-path"></p></div>
+            <button class="btn-ghost" id="btn-root-folder">Open</button>
+          </div>
+        </div>
+        <p class="fine center">YNS Client <span id="app-version"></span> · Not affiliated with Mojang or Microsoft.</p>
+      </div>
+    </main>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

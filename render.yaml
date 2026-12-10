@@ -1,0 +1,9 @@
+# One-click hosting for the YNS team relay on Render (free plan).
+services:
+  - type: web
+    name: yns-team-server
+    runtime: node
+    rootDir: team-server
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
