@@ -31,9 +31,9 @@ public class KeystrokesElement extends HudElement {
 
     private void key(DrawContext ctx, MinecraftClient mc, int x, int y, int w, int h, String label, KeyBinding binding) {
         boolean down = binding.isPressed();
-        ctx.fill(x, y, x + w, y + h, down ? 0xE6FFFFFF : Draw.PANEL);
-        if (down) ctx.fillGradient(x, y + h - 2, x + w, y + h, Draw.PURPLE, Draw.CYAN);
+        ctx.fill(x, y, x + w, y + h, down ? 0xE6FFFFFF : Draw.box());
+        if (down) ctx.fillGradient(x, y + h - 2, x + w, y + h, Draw.accent, Draw.CYAN);
         int tw = mc.textRenderer.getWidth(label);
-        ctx.drawText(mc.textRenderer, label, x + (w - tw) / 2, y + (h - 8) / 2, down ? 0xFF111111 : Draw.WHITE, !down);
+        ctx.drawText(mc.textRenderer, label, x + (w - tw) / 2, y + (h - 8) / 2, down ? 0xFF111111 : Draw.text, !down);
     }
 }

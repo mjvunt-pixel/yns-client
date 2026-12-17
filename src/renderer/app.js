@@ -145,8 +145,32 @@ function renderPlayButton() {
   toggle.disabled = !fabricOk;
   toggle.checked = fabricOk && s.fabric;
   $('#fabric-note').textContent = fabricOk ? 'Fabric + performance mods' : 'Not available for this version';
+  renderHudStatus();
   if (!state.busy && !state.running) {
     $('#play-sub').textContent = `${s.version || ''} ${toggle.checked ? '· YNS pack' : '· Vanilla'}`;
+  }
+}
+
+const HUD_VERSION = '1.21.11';
+function renderHudStatus() {
+  const s = state.settings;
+  const box = $('#hud-status');
+  if (!box) return;
+  const hudOn = s.mods['yns-hud'];
+  const ready = s.version === HUD_VERSION && s.fabric && hudOn;
+  if (ready) {
+    box.innerHTML = '<i class="dot ok"></i><span>YNS HUD is on. In game, press <kbd>Left Shift</kbd> to open the HUD menu.</span>';
+  } else {
+    const why = s.version !== HUD_VERSION ? `the YNS HUD only works on Minecraft ${HUD_VERSION} (you picked ${esc(s.version || '?')})`
+      : !s.fabric ? 'the YNS mod pack is switched off' : 'YNS HUD is switched off in Mods';
+    box.innerHTML = `<i class="dot warn"></i><span>No HUD this time: ${why}.</span><button id="btn-fix-hud">Turn on HUD</button>`;
+    $('#btn-fix-hud').onclick = async () => {
+      if (state.versions.some((v) => v.id === HUD_VERSION)) $('#version-select').value = HUD_VERSION;
+      await save({ version: HUD_VERSION, fabric: true, mods: { ...s.mods, 'yns-hud': true } });
+      renderMods();
+      refreshModsPage();
+      toast(`Switched to ${HUD_VERSION} with the YNS HUD on`);
+    };
   }
 }
 

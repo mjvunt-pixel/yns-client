@@ -52,7 +52,7 @@ public class ArmorElement extends HudElement {
     }
 
     private static int color(ItemStack s) {
-        if (!s.isDamageable()) return Draw.WHITE;
+        if (!s.isDamageable()) return Draw.text;
         float left = 1f - (float) s.getDamage() / s.getMaxDamage();
         return left > 0.5f ? 0xFF7CFFA0 : left > 0.2f ? 0xFFFFD166 : 0xFFFF6B6B;
     }

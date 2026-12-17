@@ -25,6 +25,12 @@ function load() {
   try {
     const data = JSON.parse(fs.readFileSync(file(), 'utf8'));
     cache = { ...DEFAULTS, ...data, settings: { ...DEFAULTS.settings, ...data.settings, mods: { ...DEFAULTS.settings.mods, ...(data.settings?.mods || {}) } } };
+    // One-time move: older YNS builds saved 1.21.4, which the YNS HUD no longer supports.
+    if (!cache.migratedHud11) {
+      if (cache.settings.version === '1.21.4') cache.settings.version = '1.21.11';
+      cache.settings.mods['yns-hud'] = true;
+      cache.migratedHud11 = true;
+    }
   } catch {
     cache = structuredClone(DEFAULTS);
   }

@@ -28,8 +28,8 @@ public abstract class TextElement extends HudElement {
         Draw.panel(ctx, x, y, width, height);
         for (int i = 0; i < rows.length; i++) {
             int ty = y + 4 + i * 11;
-            ctx.drawTextWithShadow(tr, rows[i][0], x + 6, ty, Draw.PURPLE);
-            ctx.drawTextWithShadow(tr, rows[i][1], x + 6 + labelW + 5, ty, Draw.WHITE);
+            ctx.drawTextWithShadow(tr, rows[i][0], x + 6, ty, Draw.accent);
+            ctx.drawTextWithShadow(tr, rows[i][1], x + 6 + labelW + 5, ty, Draw.text);
         }
     }
 }

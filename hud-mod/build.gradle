@@ -10,6 +10,19 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // Only for the in-game tests (gametest source set); the YNS HUD itself doesn't need Fabric API.
+    modLocalRuntime "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modCompileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'yns-hud-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
 }
 
 processResources {

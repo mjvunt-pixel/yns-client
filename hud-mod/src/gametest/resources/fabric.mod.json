@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "yns-hud-test",
+  "version": "1.0.0",
+  "name": "YNS HUD in-game tests",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["dev.yns.hud.test.YnsHudClientTest"] },
+  "depends": { "yns-hud": "*" }
+}

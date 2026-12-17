@@ -32,7 +32,7 @@ public class TeamElement extends HudElement {
         String myDim = mc.world.getRegistryKey().getValue().getPath();
         List<Row> rows = new ArrayList<>();
         float myHp = me.getHealth() + me.getAbsorptionAmount();
-        rows.add(new Row(mc.getSession().getUsername(), Draw.WHITE, coords(me.getBlockX(), me.getBlockY(), me.getBlockZ()),
+        rows.add(new Row(mc.getSession().getUsername(), Draw.text, coords(me.getBlockX(), me.getBlockY(), me.getBlockZ()),
             "you", Draw.MUTED, hp(myHp), hpColor(myHp), me.getInventory().count(Items.TOTEM_OF_UNDYING) == 0 ? "no totem" : ""));
 
         List<TeamClient.Member> members = TeamClient.members();
@@ -45,7 +45,7 @@ public class TeamElement extends HudElement {
         }
         for (TeamClient.Member m : members) {
             String where;
-            int whereColor = Draw.WHITE;
+            int whereColor = Draw.text;
             if (myDim.equals(m.dim)) {
                 double dx = m.x + 0.5 - me.getX(), dz = m.z + 0.5 - me.getZ();
                 float targetYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -74,7 +74,7 @@ public class TeamElement extends HudElement {
         height = 16 + rows.size() * 11 + 2;
 
         Draw.panel(ctx, x, y, width, height);
-        ctx.drawTextWithShadow(tr, title, x + 6, y + 4, Draw.PURPLE);
+        ctx.drawTextWithShadow(tr, title, x + 6, y + 4, Draw.accent);
         if (active && !TeamClient.status().equals("Connected")) {
             String st = TeamClient.status();
             ctx.drawTextWithShadow(tr, st, x + width - tr.getWidth(st) - 6, y + 4, 0xFFFFD166);

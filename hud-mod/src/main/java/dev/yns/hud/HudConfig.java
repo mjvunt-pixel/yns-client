@@ -25,6 +25,10 @@ public class HudConfig {
     public static class Slot {
         public boolean enabled;
         public int x, y;      // x < 0 means "anchored to the right edge"
+        public float scale = 1f;
+        public boolean background = true;
+        public int textColor = 0xFFFFFFFF;
+        public int accent = 0xFFA77BFF;
     }
 
     public static HudConfig get() {
@@ -50,6 +54,13 @@ public class HudConfig {
             s.y = e.defaultY;
             return s;
         });
+    }
+
+    public void resetSlot(HudElement e) {
+        boolean on = slot(e).enabled;
+        elements.remove(e.id);
+        slot(e).enabled = on;
+        save();
     }
 
     public void resetPositions() {
