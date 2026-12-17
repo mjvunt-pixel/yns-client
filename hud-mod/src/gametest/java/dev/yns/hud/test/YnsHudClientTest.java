@@ -36,8 +36,32 @@ public class YnsHudClientTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.setScreen(new HudEditScreen(mc.currentScreen)));
             context.waitTicks(3);
             context.takeScreenshot("2c-layout-editor");
+            // every HUD on at once, laid out in columns, with sample data
+            context.runOnClient(mc -> {
+                mc.getWindow().setWindowedSize(1600, 900);
+                for (var e : dev.yns.hud.HudManager.ELEMENTS) HudConfig.get().slot(e).enabled = true;
+                dev.yns.hud.HudManager.showcase = true;
+                mc.setScreen(null);
+            });
+            context.waitTicks(10);
+            context.runOnClient(mc -> {
+                int sh = mc.getWindow().getScaledHeight();
+                int x = 4, y = 4, colW = 0;
+                for (var e : dev.yns.hud.HudManager.ELEMENTS) {
+                    var sl = HudConfig.get().slot(e);
+                    int w = dev.yns.hud.HudManager.w(sl, e), h = dev.yns.hud.HudManager.h(sl, e);
+                    if (y + h > sh - 4) { x += colW + 6; y = 4; colW = 0; }
+                    sl.x = x; sl.y = y;
+                    y += h + 4;
+                    colW = Math.max(colW, w);
+                }
+            });
+            context.waitTicks(5);
+            context.takeScreenshot("2d-all-huds");
+            context.runOnClient(mc -> dev.yns.hud.HudManager.showcase = false);
             context.runOnClient(mc -> mc.setScreen(new YnsMenuScreen()));
             context.waitTicks(2);
+            context.takeScreenshot("2e-menu-all-on");
 
             context.getInput().pressKey(GLFW.GLFW_KEY_LEFT_SHIFT); // same key closes it
             context.waitForScreen(null);

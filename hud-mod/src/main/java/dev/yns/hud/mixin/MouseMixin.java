@@ -1,5 +1,6 @@
 package dev.yns.hud.mixin;
 
+import dev.yns.hud.CombatTracker;
 import dev.yns.hud.CpsTracker;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.Mouse;
@@ -13,6 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MouseMixin {
     @Inject(method = "onMouseButton", at = @At("HEAD"))
     private void yns$onMouseButton(long window, MouseInput input, int action, CallbackInfo ci) {
-        if (action == 1 && MinecraftClient.getInstance().currentScreen == null) CpsTracker.click(input.button());
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (action == 1 && mc.currentScreen == null) {
+            CpsTracker.click(input.button());
+            if (input.button() == 0) CombatTracker.onAttack(mc);
+        }
     }
 }

@@ -34,7 +34,23 @@ public class YnsMenuScreen extends Screen {
         Map.entry("keystrokes", "WASD, mouse & jump"),
         Map.entry("armor", "Armor durability"),
         Map.entry("potions", "Effects & time left"),
-        Map.entry("team", "Teammates' positions")
+        Map.entry("team", "Teammates' positions"),
+        Map.entry("compass", "Heading strip & angle"),
+        Map.entry("reach", "Distance of your last hit"),
+        Map.entry("combo", "Hits in a row"),
+        Map.entry("target", "Who you're fighting"),
+        Map.entry("health", "HP & absorption"),
+        Map.entry("saturation", "Food & saturation"),
+        Map.entry("items", "Totems, gapples, pearls"),
+        Map.entry("sprint", "Sprinting / sneaking"),
+        Map.entry("day", "In-game day & phase"),
+        Map.entry("session", "Time on this world"),
+        Map.entry("weather", "Clear, rain, thunder"),
+        Map.entry("light", "Block light level"),
+        Map.entry("chunk", "Chunk you're in"),
+        Map.entry("entities", "Entities & players near"),
+        Map.entry("pack", "Your resource pack"),
+        Map.entry("date", "Today's date")
     );
 
     private HudElement selected;          // non-null = settings page for this module
@@ -264,7 +280,7 @@ public class YnsMenuScreen extends Screen {
                         int y = bodyTop() + (i / cols) * (TILE_H + GAP) - (int) scroll;
                         if (!Draw.in(mx, my, x, y, TILE_W, TILE_H)) continue;
                         if (Draw.in(mx, my, x + TILE_W - 20, y + TILE_H - 18, 16, 16)) open(e);
-                        else { cfg.slot(e).enabled = !cfg.slot(e).enabled; cfg.save(); }
+                        else { toggleModule(e); }
                         return true;
                     }
                 }
@@ -272,7 +288,7 @@ public class YnsMenuScreen extends Screen {
                 HudConfig.Slot s = cfg.slot(selected);
                 int cx = sx() + 90;
                 if (Draw.in(mx, my, sx() - 4, bodyTop() - 2, 50, 14)) { open(null); return true; }
-                if (Draw.in(mx, my, cx, rowY(0) - 2, 24, 14)) { s.enabled = !s.enabled; cfg.save(); return true; }
+                if (Draw.in(mx, my, cx, rowY(0) - 2, 24, 14)) { toggleModule(selected); return true; }
                 if (Draw.in(mx, my, cx - 4, rowY(1) - 3, TRACK_W + 8, 16)) { draggingScale = true; setScale(mx); return true; }
                 if (Draw.in(mx, my, cx, rowY(2) - 2, 24, 14)) { s.background = !s.background; cfg.save(); return true; }
                 int c = swatchAt(mx, my, cx, rowY(3));
@@ -295,6 +311,14 @@ public class YnsMenuScreen extends Screen {
             }
         }
         return super.mouseClicked(click, doubled);
+    }
+
+    private void toggleModule(HudElement e) {
+        HudConfig cfg = HudConfig.get();
+        HudConfig.Slot s = cfg.slot(e);
+        s.enabled = !s.enabled;
+        if (s.enabled) HudManager.PENDING_PLACE.add(e);
+        cfg.save();
     }
 
     /** Used by the in-game test: toggles the settings page of the first module. */

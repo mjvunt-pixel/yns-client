@@ -19,8 +19,29 @@ public final class HudManager {
         new KeystrokesElement(),
         new ArmorElement(),
         new PotionsElement(),
-        new TeamElement()
+        new TeamElement(),
+        new CompassElement(),
+        new ReachElement(),
+        new ComboElement(),
+        new TargetElement(),
+        new HealthElement(),
+        new SaturationElement(),
+        new ItemCounterElement(),
+        new SprintElement(),
+        new DayElement(),
+        new SessionElement(),
+        new WeatherElement(),
+        new LightElement(),
+        new ChunkElement(),
+        new EntitiesElement(),
+        new PackElement(),
+        new DateElement()
     );
+
+    /** Elements just switched on: moved to a free spot after their first draw (when their size is known). */
+    public static final java.util.Set<HudElement> PENDING_PLACE = new java.util.HashSet<>();
+    /** Test/showcase: draw HUDs with sample data, as in the editor. */
+    public static boolean showcase;
 
     private HudManager() {}
 
@@ -36,6 +57,31 @@ public final class HudManager {
 
     public static int resolveY(HudConfig.Slot slot, HudElement e, int screenHeight) {
         return Math.max(0, Math.min(slot.y, screenHeight - h(slot, e)));
+    }
+
+    /** Move a just-enabled element to the nearest free spot so it doesn't cover another HUD. */
+    public static void placeFree(HudElement e, int sw, int sh) {
+        HudConfig cfg = HudConfig.get();
+        HudConfig.Slot s = cfg.slot(e);
+        int w = w(s, e), h = h(s, e), x = resolveX(s, e, sw), y0 = resolveY(s, e, sh);
+        if (!overlaps(e, x, y0, w, h, sw, sh)) return;
+        for (int d = 2; d < sh; d += 2) {
+            for (int y : new int[]{y0 + d, y0 - d}) {
+                if (y < 0 || y + h > sh) continue;
+                if (!overlaps(e, x, y, w, h, sw, sh)) { s.y = y; return; }
+            }
+        }
+    }
+
+    private static boolean overlaps(HudElement e, int x, int y, int w, int h, int sw, int sh) {
+        HudConfig cfg = HudConfig.get();
+        for (HudElement o : ELEMENTS) {
+            HudConfig.Slot os = cfg.slot(o);
+            if (o == e || !os.enabled) continue;
+            int ox = resolveX(os, o, sw), oy = resolveY(os, o, sh);
+            if (x < ox + w(os, o) + 2 && ox < x + w + 2 && y < oy + h(os, o) + 2 && oy < y + h + 2) return true;
+        }
+        return false;
     }
 
     /** Draw one element with its own scale and style. */
@@ -54,9 +100,10 @@ public final class HudManager {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null) return;
         TeamClient.tick(mc);
+        CombatTracker.tick(mc);
         if (mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
         if (mc.currentScreen instanceof HudEditScreen || mc.currentScreen instanceof YnsMenuScreen) return; // they draw them itself
-        renderAll(ctx, mc, false);
+        renderAll(ctx, mc, showcase);
     }
 
     public static void renderAll(DrawContext ctx, MinecraftClient mc, boolean editing) {
@@ -66,6 +113,7 @@ public final class HudManager {
             HudConfig.Slot slot = cfg.slot(e);
             if (!slot.enabled) continue;
             draw(ctx, mc, e, slot, resolveX(slot, e, sw), resolveY(slot, e, sh), editing);
+            if (PENDING_PLACE.remove(e)) { placeFree(e, sw, sh); cfg.save(); }
         }
     }
 
