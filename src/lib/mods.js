@@ -8,7 +8,7 @@ const HUD_JAR = path.join(__dirname, '..', 'bundled', 'yns-hud.jar');
 const HUD_VERSIONS = ['1.21.11'];
 
 const MOD_CATALOG = [
-  { id: 'yns-hud', name: 'YNS HUD', tag: 'HUD', bundled: true, desc: '31 HUDs + Zoom, Freelook, Fullbright, Crosshair, Toggle Sprint and more. Right Shift in game. Press Right Shift in game. (1.21.11)' },
+  { id: 'yns-hud', name: 'YNS HUD', tag: 'HUD', bundled: true, desc: '31 HUDs + Zoom, Freelook, Fullbright, Crosshair, Toggle Sprint and more. Press Right Shift in game. (1.21.11)' },
   { id: 'fabric-api', name: 'Fabric API', tag: 'Core', desc: 'Required library that most Fabric mods depend on.' },
   { id: 'sodium', name: 'Sodium', tag: 'FPS', desc: 'Modern rendering engine. Often doubles or triples your FPS.' },
   { id: 'lithium', name: 'Lithium', tag: 'FPS', desc: 'Optimizes game logic, physics and chunk ticking.' },
