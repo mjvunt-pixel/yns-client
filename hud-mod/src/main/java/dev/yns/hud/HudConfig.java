@@ -29,6 +29,7 @@ public class HudConfig {
         public boolean background = true;
         public int textColor = 0xFFFFFFFF;
         public int accent = 0xFFA77BFF;
+        public int mode = 0;          // element-specific style choice
     }
 
     public static HudConfig get() {

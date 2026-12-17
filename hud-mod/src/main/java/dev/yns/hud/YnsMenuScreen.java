@@ -32,7 +32,7 @@ public class YnsMenuScreen extends Screen {
         Map.entry("memory", "RAM usage"),
         Map.entry("server", "Server address"),
         Map.entry("keystrokes", "WASD, mouse & jump"),
-        Map.entry("armor", "Armor durability"),
+        Map.entry("armor", "Armour, 5 styles"),
         Map.entry("potions", "Effects & time left"),
         Map.entry("team", "Teammates' positions"),
         Map.entry("compass", "Heading strip & angle"),
@@ -192,7 +192,7 @@ public class YnsMenuScreen extends Screen {
 
     // settings page layout
     private int sx() { return px + 16; }
-    private int rowY(int row) { return bodyTop() + 22 + row * 22; }
+    private int rowY(int row) { return bodyTop() + 20 + row * 20; }
     private static final int TRACK_W = 120;
 
     private void renderSettings(DrawContext ctx, int mx, int my) {
@@ -221,11 +221,20 @@ public class YnsMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, "Accent", lx, rowY(4) + 1, Draw.WHITE);
         swatches(ctx, cx, rowY(4), s.accent);
 
+        if (selected.modes() != null) {
+            ctx.drawTextWithShadow(textRenderer, "Style", lx, rowY(5) + 1, Draw.WHITE);
+            String m = "‹  " + selected.modes()[Math.floorMod(s.mode, selected.modes().length)] + "  ›";
+            boolean mh = Draw.in(mx, my, cx, rowY(5) - 2, 90, 14);
+            Draw.rect(ctx, cx, rowY(5) - 2, 90, 14, mh ? 0xFF2A2340 : 0xFF1A1726);
+            Draw.outline(ctx, cx, rowY(5) - 2, 90, 14, mh ? Draw.PURPLE : LINE);
+            ctx.drawCenteredTextWithShadow(textRenderer, m, cx + 45, rowY(5) + 1, Draw.WHITE);
+        }
+
         String reset = "Reset position & style";
-        boolean rh = Draw.in(mx, my, lx, rowY(5), textRenderer.getWidth(reset) + 12, 14);
-        Draw.rect(ctx, lx, rowY(5), textRenderer.getWidth(reset) + 12, 14, rh ? 0xFF3A1A22 : 0xFF1A1726);
-        Draw.outline(ctx, lx, rowY(5), textRenderer.getWidth(reset) + 12, 14, rh ? 0xFFFF6B6B : LINE);
-        ctx.drawTextWithShadow(textRenderer, reset, lx + 6, rowY(5) + 3, Draw.WHITE);
+        boolean rh = Draw.in(mx, my, lx, rowY(6), textRenderer.getWidth(reset) + 12, 14);
+        Draw.rect(ctx, lx, rowY(6), textRenderer.getWidth(reset) + 12, 14, rh ? 0xFF3A1A22 : 0xFF1A1726);
+        Draw.outline(ctx, lx, rowY(6), textRenderer.getWidth(reset) + 12, 14, rh ? 0xFFFF6B6B : LINE);
+        ctx.drawTextWithShadow(textRenderer, reset, lx + 6, rowY(6) + 3, Draw.WHITE);
 
         // live preview
         int pvx = px + pw - 130, pvy = rowY(0);
@@ -295,7 +304,12 @@ public class YnsMenuScreen extends Screen {
                 if (c != 0) { s.textColor = c; cfg.save(); return true; }
                 c = swatchAt(mx, my, cx, rowY(4));
                 if (c != 0) { s.accent = c; cfg.save(); return true; }
-                if (Draw.in(mx, my, sx(), rowY(5), textRenderer.getWidth("Reset position & style") + 12, 14)) {
+                if (selected.modes() != null && Draw.in(mx, my, cx, rowY(5) - 2, 90, 14)) {
+                    s.mode = Math.floorMod(s.mode + (mx < cx + 45 ? -1 : 1), selected.modes().length);
+                    cfg.save();
+                    return true;
+                }
+                if (Draw.in(mx, my, sx(), rowY(6), textRenderer.getWidth("Reset position & style") + 12, 14)) {
                     cfg.resetSlot(selected);
                     return true;
                 }
@@ -323,6 +337,9 @@ public class YnsMenuScreen extends Screen {
 
     /** Used by the in-game test: toggles the settings page of the first module. */
     public void openFirstForTest() { open(selected == null ? HudManager.ELEMENTS.get(3) : null); }
+
+    /** Used by the in-game test: open a module's settings page. */
+    public void openForTest(HudElement e) { open(e); }
 
     private void open(HudElement e) {
         selected = e;

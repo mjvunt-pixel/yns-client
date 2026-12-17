@@ -7,6 +7,7 @@ const DEFAULTS = {
   account: null, // { enc: base64 of OS-encrypted refresh token }
   settings: {
     ram: 4096,
+    shaders: 'complementary-reimagined',
     version: null,
     fabric: true,
     closeOnLaunch: false,

@@ -10,6 +10,7 @@ const { getJson } = require('./lib/net');
 const { ensureJava, javaMajorFor, cmpVersion } = require('./lib/java');
 const { ensureFabric, fabricGameVersions } = require('./lib/fabric');
 const { MOD_CATALOG, syncMods } = require('./lib/mods');
+const graphics = require('./lib/graphics');
 const modrinth = require('./lib/modrinth');
 
 const ROOT = path.join(app.getPath('appData'), '.ynsclient');
@@ -138,6 +139,7 @@ ipcMain.handle('auth:logout', () => {
 });
 
 // ---------- data ----------
+ipcMain.handle('graphics:shaders', () => graphics.SHADERS);
 ipcMain.handle('app:init', () => ({
   settings: store.get('settings'),
   mods: MOD_CATALOG,
@@ -213,9 +215,16 @@ ipcMain.handle('game:launch', async () => {
   if (useFabric) {
     progress('Installing Fabric', 0);
     custom = await ensureFabric(ROOT, version);
-    const { skipped } = await syncMods(gameDir, version, settings.mods, progress);
+    const shaders = settings.shaders || 'off';
+    // Shaders need Iris (which runs on Sodium).
+    const mods = shaders === 'off' ? settings.mods : { ...settings.mods, iris: true, sodium: true };
+    const { skipped } = await syncMods(gameDir, version, mods, progress);
     if (skipped.length) send('game:log', `[YNS] Not available for ${version} yet: ${skipped.join(', ')}`);
+    if (!skipped.includes('Iris Shaders')) {
+      await graphics.applyShaders(gameDir, version, shaders, progress, (l) => send('game:log', l));
+    }
   }
+  if (graphics.writeDefaultOptions(gameDir)) send('game:log', '[YNS] Applied YNS graphics settings for this version.');
 
   const launcher = new Client();
   launcher.on('progress', (e) => progress(`Downloading ${e.type}`, e.total ? e.task / e.total : 0));

@@ -62,6 +62,27 @@ public class YnsHudClientTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.setScreen(new YnsMenuScreen()));
             context.waitTicks(2);
             context.takeScreenshot("2e-menu-all-on");
+            // armour settings, then each armour style
+            context.runOnClient(mc -> {
+                var armor = dev.yns.hud.HudManager.ELEMENTS.stream().filter(e -> e.id.equals("armor")).findFirst().get();
+                ((YnsMenuScreen) mc.currentScreen).openForTest(armor);
+            });
+            context.waitTicks(3);
+            context.takeScreenshot("2f-armor-settings");
+            for (int m = 0; m < 5; m++) {
+                final int mode = m;
+                context.runOnClient(mc -> {
+                    var armor = dev.yns.hud.HudManager.ELEMENTS.stream().filter(e -> e.id.equals("armor")).findFirst().get();
+                    HudConfig.get().slot(armor).mode = mode;
+                });
+                context.waitTicks(2);
+                context.takeScreenshot("2g-armor-style-" + m);
+            }
+            context.runOnClient(mc -> mc.setScreen(new net.minecraft.client.gui.screen.GameMenuScreen(true)));
+            context.waitTicks(5);
+            context.takeScreenshot("2h-pause-menu");
+            context.runOnClient(mc -> mc.setScreen(new YnsMenuScreen()));
+            context.waitTicks(2);
 
             context.getInput().pressKey(GLFW.GLFW_KEY_LEFT_SHIFT); // same key closes it
             context.waitForScreen(null);

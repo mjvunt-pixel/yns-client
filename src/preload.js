@@ -7,6 +7,7 @@ const on = (channel) => (cb) => {
 };
 
 contextBridge.exposeInMainWorld('yns', {
+  shaderList: () => ipcRenderer.invoke('graphics:shaders'),
   minimize: () => ipcRenderer.send('win:minimize'),
   maximize: () => ipcRenderer.send('win:maximize'),
   close: () => ipcRenderer.send('win:close'),

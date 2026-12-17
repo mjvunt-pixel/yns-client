@@ -13,15 +13,16 @@ public final class Draw {
     /** Style of the element being drawn right now (set by HudManager). */
     public static int text = WHITE, accent = PURPLE;
     public static boolean background = true;
+    public static int mode = 0;
 
     private Draw() {}
 
     public static void style(HudConfig.Slot s) {
-        text = s.textColor; accent = s.accent; background = s.background;
+        text = s.textColor; accent = s.accent; background = s.background; mode = s.mode;
     }
 
     public static void resetStyle() {
-        text = WHITE; accent = PURPLE; background = true;
+        text = WHITE; accent = PURPLE; background = true; mode = 0;
     }
 
     /** Fill colour for key boxes etc: normal glass, or faint when background is off. */

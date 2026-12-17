@@ -363,6 +363,14 @@ function renderSettings(totalRamMb, root, appVersion) {
   $('#res-w').onchange = (e) => save({ width: Math.max(640, +e.target.value || 1280) });
   $('#res-h').onchange = (e) => save({ height: Math.max(480, +e.target.value || 720) });
 
+  api.shaderList().then((list) => {
+    const sel = $('#shaders');
+    sel.innerHTML = list.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    sel.value = s.shaders || 'off';
+    const desc = () => ($('#shader-desc').textContent = (list.find((x) => x.id === sel.value) || list[0]).desc);
+    desc();
+    sel.onchange = () => { desc(); save({ shaders: sel.value }); };
+  });
   $('#close-on-launch').checked = s.closeOnLaunch;
   $('#close-on-launch').onchange = (e) => save({ closeOnLaunch: e.target.checked });
 

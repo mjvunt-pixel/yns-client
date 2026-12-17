@@ -19,6 +19,9 @@ public abstract class HudElement {
         this.enabledByDefault = enabledByDefault;
     }
 
+    /** Style names this element offers in its settings (null = none). */
+    public String[] modes() { return null; }
+
     /** Draw at x,y and update width/height. editing = true inside the HUD editor (show sample data). */
     public abstract void render(DrawContext ctx, MinecraftClient mc, int x, int y, boolean editing);
 }
