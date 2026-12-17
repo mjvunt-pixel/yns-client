@@ -22,6 +22,15 @@ public class HudConfig {
     public boolean teamEnabled = false;
     public String teamServer = "";
     public String teamCode = "";
+    public java.util.List<Waypoint> waypoints = new java.util.ArrayList<>();
+
+    public static class Waypoint {
+        public String name;
+        public int x, y, z;
+        public String dim;
+        public int color;
+        public boolean visible = true;
+    }
 
     public static class Slot {
         public boolean enabled;
@@ -45,6 +54,7 @@ public class HudConfig {
             if (instance.elements == null) instance.elements = new LinkedHashMap<>();
             if (instance.teamServer == null) instance.teamServer = "";
             if (instance.teamCode == null) instance.teamCode = "";
+            if (instance.waypoints == null) instance.waypoints = new java.util.ArrayList<>();
             if (instance.configVersion < 2) {          // menu key moved from Left Shift to Right Shift
                 if (instance.menuKey == GLFW.GLFW_KEY_LEFT_SHIFT) instance.menuKey = GLFW.GLFW_KEY_RIGHT_SHIFT;
                 instance.configVersion = 2;

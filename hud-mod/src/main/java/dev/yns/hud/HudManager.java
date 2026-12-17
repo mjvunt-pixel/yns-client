@@ -45,7 +45,19 @@ public final class HudManager {
         new dev.yns.hud.feature.Simple.Fullbright(),
         new dev.yns.hud.feature.Simple.ToggleSprint(),
         new dev.yns.hud.feature.Simple.ToggleSneak(),
-        new dev.yns.hud.feature.Simple.NoHurtCam()
+        new dev.yns.hud.feature.Simple.NoHurtCam(),
+        new MinimapElement(),
+        new TntTimerElement(),
+        new PotCounterElement(),
+        new dev.yns.hud.feature.Waypoints(),
+        new dev.yns.hud.feature.More.TimeChanger(),
+        new dev.yns.hud.feature.More.WeatherChanger(),
+        new dev.yns.hud.feature.More.NickHider(),
+        new dev.yns.hud.feature.More.HitColor(),
+        new dev.yns.hud.feature.More.BlockOutline(),
+        new dev.yns.hud.feature.More.Scoreboard(),
+        new dev.yns.hud.feature.More.BossBar(),
+        new dev.yns.hud.feature.More.HeldItem()
     );
 
     /** Elements just switched on: moved to a free spot after their first draw (when their size is known). */
@@ -114,6 +126,7 @@ public final class HudManager {
         for (HudElement e : ELEMENTS) if (e instanceof FeatureModule f) f.tick(mc);
         if (mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
         if (mc.currentScreen instanceof HudEditScreen || mc.currentScreen instanceof YnsMenuScreen) return; // they draw them itself
+        if (dev.yns.hud.feature.Waypoints.INSTANCE != null) dev.yns.hud.feature.Waypoints.INSTANCE.render(ctx, mc);
         renderAll(ctx, mc, showcase);
     }
 
@@ -136,6 +149,8 @@ public final class HudManager {
         }
         var sw = StopwatchElement.INSTANCE;
         if (action == 1 && sw != null && sw.on() && mc.currentScreen == null && key == sw.key()) sw.press();
+        var wp = dev.yns.hud.feature.Waypoints.INSTANCE;
+        if (action == 1 && wp != null && wp.on() && mc.currentScreen == null && key == wp.key()) wp.addHere(mc);
         return false;
     }
 }

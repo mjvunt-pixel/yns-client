@@ -9,7 +9,14 @@
     "GameRendererMixin",
     "LightmapMixin",
     "CameraMixin",
-    "EntityMixin"
+    "EntityMixin",
+    "OverlayTextureAccessor",
+    "WorldTweaksMixin",
+    "ClientWorldPropertiesMixin",
+    "TextVisitMixin",
+    "WorldRendererMixin",
+    "BossBarHudMixin",
+    "HeldItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

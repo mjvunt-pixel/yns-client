@@ -125,6 +125,56 @@ public class YnsHudClientTest implements FabricClientGameTest {
             context.waitTicks(5);
             boolean firstPerson = context.computeOnClient(mc -> mc.options.getPerspective().isFirstPerson());
             System.out.println("[YNS-TEST] freelook: player yaw during=" + yawDuring + " firstPersonAfter=" + firstPerson);
+            // ---- batch 3: minimap, waypoints, time, nick hider, outline, scoreboard, boss bar, held item ----
+            var srv = world.getServer();
+            srv.runCommand("fill ~3 ~ ~-6 ~9 ~4 ~-2 minecraft:stone_bricks");
+            srv.runCommand("fill ~-8 ~-1 ~2 ~-2 ~-1 ~8 minecraft:water");
+            srv.runCommand("setblock ~ ~ ~4 minecraft:oak_log");
+            srv.runCommand("give @a minecraft:diamond_sword");
+            srv.runCommand("scoreboard objectives add yns dummy \"YNS Test\"");
+            srv.runCommand("scoreboard objectives setdisplay sidebar yns");
+            srv.runCommand("scoreboard players set Kills yns 12");
+            srv.runCommand("bossbar add yns:test \"Ender Dragon\"");
+            srv.runCommand("bossbar set yns:test players @a");
+            srv.runCommand("time set noon");
+            context.runOnClient(mc -> {
+                for (var e : dev.yns.hud.HudManager.ELEMENTS) HudConfig.get().slot(e).enabled = false;
+                HudConfig.get().slot(mod("minimap")).enabled = true;
+                HudConfig.get().slot(mod("minimap")).scale = 1.5f;
+                HudConfig.get().slot(mod("team")).enabled = true;
+                HudConfig.get().slot(mod("waypoints")).enabled = true;
+                mc.player.setPitch(35);
+                mc.player.setYaw(0);
+                dev.yns.hud.feature.Waypoints.INSTANCE.addHere(mc);
+                var w = HudConfig.get().waypoints.get(HudConfig.get().waypoints.size() - 1);
+                w.name = "Base"; w.z += 20; w.x += 3;
+            });
+            context.waitTicks(40);
+            context.takeScreenshot("4a-minimap-waypoint-vanilla");
+            context.runOnClient(mc -> {
+                HudConfig.get().slot(mod("nickhider")).enabled = true;
+                var t = HudConfig.get().slot(mod("timechanger")); t.enabled = true; t.mode = 2;
+                var o = HudConfig.get().slot(mod("blockoutline")); o.enabled = true; o.textColor = 0xFF4FD8FF; o.scale = 2f;
+                var b = HudConfig.get().slot(mod("bossbar")); b.enabled = true; b.scale = 0.6f;
+                var sc = HudConfig.get().slot(mod("scoreboard")); sc.enabled = true; sc.scale = 0.7f;
+                var h = HudConfig.get().slot(mod("helditem")); h.enabled = true; h.scale = 0.6f;
+            });
+            context.waitTicks(20);
+            context.takeScreenshot("4b-mods-on");
+            context.runOnClient(mc -> {
+                String name = mc.getSession().getUsername();
+                var t = net.minecraft.text.Text.literal("<" + name + "> hello");
+                int on = mc.textRenderer.getWidth(t);
+                HudConfig.get().slot(mod("nickhider")).enabled = false;
+                int off = mc.textRenderer.getWidth(t);
+                HudConfig.get().slot(mod("nickhider")).enabled = true;
+                System.out.println("[YNS-TEST] nickhider name=" + name + " widthOff=" + off + " widthOn=" + on + (on != off ? " CHANGED" : " SAME"));
+            });
+            context.runOnClient(mc -> mc.setScreen(new dev.yns.hud.WaypointsScreen(null)));
+            context.waitTicks(5);
+            context.takeScreenshot("4c-waypoints-screen");
+            srv.runCommand("bossbar remove yns:test");
+            srv.runCommand("scoreboard objectives remove yns");
             context.runOnClient(mc -> {
                 for (var e : dev.yns.hud.HudManager.ELEMENTS) HudConfig.get().slot(e).enabled = e.enabledByDefault;
                 mc.setScreen(new net.minecraft.client.gui.screen.GameMenuScreen(true));

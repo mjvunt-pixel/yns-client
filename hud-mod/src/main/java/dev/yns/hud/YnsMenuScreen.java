@@ -74,9 +74,9 @@ public class YnsMenuScreen extends Screen {
         ph = Math.min(250, height - 20);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        search = new TextFieldWidget(textRenderer, px + pw - 196, py + 10, 100, 12, Text.literal("Search"));
+        search = new TextFieldWidget(textRenderer, px + pw - 172, py + 10, 78, 12, Text.literal("Search"));
         search.setDrawsBackground(false);
-        search.setPlaceholder(Text.literal("§8Search mods..."));
+        search.setPlaceholder(Text.literal("§8Search..."));
         search.setText(query);
         search.setChangedListener(s -> { query = s; scroll = 0; });
         search.visible = selected == null;
@@ -102,9 +102,10 @@ public class YnsMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, "§lYNS", px + 10, py + 11, Draw.PURPLE);
         ctx.drawTextWithShadow(textRenderer, "CLIENT", px + 10 + textRenderer.getWidth("§lYNS") + 4, py + 11, Draw.CYAN);
         pill(ctx, mx, my, "Team", px + 92, py + 8);
+        pill(ctx, mx, my, "Waypoints", px + 92 + textRenderer.getWidth("Team") + 16, py + 8);
         if (selected == null) {
-            Draw.rect(ctx, px + pw - 200, py + 7, 108, 16, 0xFF15151F);
-            Draw.outline(ctx, px + pw - 200, py + 7, 108, 16, search.isFocused() ? Draw.CYAN : LINE);
+            Draw.rect(ctx, px + pw - 176, py + 7, 86, 16, 0xFF15151F);
+            Draw.outline(ctx, px + pw - 176, py + 7, 86, 16, search.isFocused() ? Draw.CYAN : LINE);
         }
         pill(ctx, mx, my, "Edit Layout", px + pw - 86, py + 8);
         boolean xh = Draw.in(mx, my, px + pw - 18, py + 8, 12, 14);
@@ -322,6 +323,11 @@ public class YnsMenuScreen extends Screen {
             if (Draw.in(mx, my, px + pw - 18, py + 8, 12, 14)) { close(); return true; }
             if (Draw.in(mx, my, px + 92, py + 8, textRenderer.getWidth("Team") + 12, 14)) {
                 client.setScreen(new TeamScreen(this));
+                return true;
+            }
+            int wpx = px + 92 + textRenderer.getWidth("Team") + 16;
+            if (Draw.in(mx, my, wpx, py + 8, textRenderer.getWidth("Waypoints") + 12, 14)) {
+                client.setScreen(new WaypointsScreen(this));
                 return true;
             }
             if (Draw.in(mx, my, px + pw - 86, py + 8, textRenderer.getWidth("Edit Layout") + 12, 14)) {
