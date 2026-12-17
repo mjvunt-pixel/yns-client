@@ -1,8 +1,9 @@
 name: Build YNS Client
 
-# Runs when you push a tag like v1.0.0, or when you click "Run workflow" on the Actions tab.
+# Runs on every push to main (and tags like v1.0.0), or when you click "Run workflow" on the Actions tab.
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -61,14 +62,18 @@ jobs:
     needs: app
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with: { path: files, pattern: app-*, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('build-{0}', github.run_number) }}
-          name: YNS Client ${{ github.ref_type == 'tag' && github.ref_name || format('build {0}', github.run_number) }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}-build{1}', steps.ver.outputs.version, github.run_number) }}
+          name: YNS Client ${{ github.ref_type == 'tag' && github.ref_name || format('{0} (build {1})', steps.ver.outputs.version, github.run_number) }}
+          make_latest: true
           body: |
-            **Windows:** download `YNS-Client-Setup-….exe` and run it.
+            **Windows:** download `YNS-Client-Setup-….exe` and run it. If Windows says "protected your PC", click More info, then Run anyway.
             **Mac:** download the `.dmg` (arm64 = Apple Silicon, x64 = Intel). First launch: right-click the app, then Open.
             **Linux:** download the `.AppImage`, make it executable, run it.
           files: files/*
