@@ -15,4 +15,14 @@ public class InGameHudMixin {
     private void yns$renderHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         HudManager.renderInGame(context);
     }
+
+    @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
+    private void yns$crosshair(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        var c = dev.yns.hud.feature.Crosshair.INSTANCE;
+        if (c != null && c.on() && mc.options.getPerspective().isFirstPerson() && !mc.getDebugHud().shouldShowDebugHud()) {
+            c.draw(context);
+            ci.cancel();
+        }
+    }
 }

@@ -19,6 +19,27 @@ public abstract class HudElement {
         this.enabledByDefault = enabledByDefault;
     }
 
+    /** false = a feature (zoom, freelook...) with no box on screen. */
+    public boolean isHud() { return true; }
+
+    /** Default keybind for features that use one (-1 = none). */
+    public int defaultKey() { return -1; }
+
+    /** Settings rows shown for features: size and colour (HUDs always get them). */
+    public boolean usesSize() { return isHud(); }
+    public boolean usesColor() { return isHud(); }
+
+    /** Short text shown on the tile and settings page. */
+    public String description() { return ""; }
+
+    /** The key this element uses, honouring the player's rebind. */
+    public int key() {
+        int k = dev.yns.hud.HudConfig.get().slot(this).key;
+        return k == -1 ? defaultKey() : k;
+    }
+
+    public boolean on() { return dev.yns.hud.HudConfig.get().slot(this).enabled; }
+
     /** Style names this element offers in its settings (null = none). */
     public String[] modes() { return null; }
 

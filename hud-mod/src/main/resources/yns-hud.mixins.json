@@ -2,6 +2,16 @@
   "required": true,
   "package": "dev.yns.hud.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["InGameHudMixin", "KeyboardMixin", "MouseMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "InGameHudMixin",
+    "KeyboardMixin",
+    "MouseMixin",
+    "GameRendererMixin",
+    "LightmapMixin",
+    "CameraMixin",
+    "EntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

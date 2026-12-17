@@ -6,12 +6,12 @@ one-click Fabric + performance mods, and automatic Java management.
 ![Home](screenshots/home.png)
 
 ## Features
-- **YNS HUD** (in game, Minecraft 1.21.11): press **Left Shift** to open the HUD menu. Toggle and drag
+- **YNS HUD** (in game, Minecraft 1.21.11): press **Right Shift** to open the HUD menu. Toggle and drag
   FPS, CPS, Ping, Coordinates (with direction + biome), Speed, Clock, Memory, Server, Keystrokes, Armor and Potions.
   You can change the menu key from the same menu.
 - **Team HUD**: see every teammate's name, coordinates, direction arrow + distance (or which dimension
   they're in), health and a "no totem" warning. Everyone on the team uses YNS Client, the same team
-  server and the same secret team code (Left Shift → Team settings...).
+  server and the same secret team code (Right Shift → Team settings...).
 - **Microsoft sign-in**: uses Microsoft's official login page. Your password never touches the launcher.
   Your session is remembered and encrypted with your OS keychain (Windows DPAPI / macOS Keychain / libsecret).
 - **Every release version** from 1.8 to the latest, loaded live from Mojang.

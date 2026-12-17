@@ -37,7 +37,7 @@ public class HudEditScreen extends Screen {
         HudConfig cfg = HudConfig.get();
         for (HudElement e : HudManager.ELEMENTS) {
             HudConfig.Slot s = cfg.slot(e);
-            if (!s.enabled) continue;
+            if (!s.enabled || !e.isHud()) continue;
             int x = HudManager.resolveX(s, e, width), y = HudManager.resolveY(s, e, height);
             int w = HudManager.w(s, e), h = HudManager.h(s, e);
             boolean hover = e == dragging || (dragging == null && Draw.in(mx, my, x, y, w, h));
@@ -64,7 +64,7 @@ public class HudEditScreen extends Screen {
         for (int i = HudManager.ELEMENTS.size() - 1; i >= 0; i--) {
             HudElement e = HudManager.ELEMENTS.get(i);
             HudConfig.Slot s = cfg.slot(e);
-            if (s.enabled && Draw.in(mx, my, HudManager.resolveX(s, e, width), HudManager.resolveY(s, e, height),
+            if (s.enabled && e.isHud() && Draw.in(mx, my, HudManager.resolveX(s, e, width), HudManager.resolveY(s, e, height),
                     HudManager.w(s, e), HudManager.h(s, e))) return e;
         }
         return null;
@@ -107,7 +107,7 @@ public class HudEditScreen extends Screen {
             for (int[] c : ys) { int d = trySnapX(c[0], c[1], y, h); if (Math.abs(d) < Math.abs(bestDy)) { bestDy = d; guideY = c[0]; } }
             for (HudElement o : HudManager.ELEMENTS) {
                 HudConfig.Slot os = cfg.slot(o);
-                if (o == dragging || !os.enabled) continue;
+                if (o == dragging || !os.enabled || !o.isHud()) continue;
                 int ox = HudManager.resolveX(os, o, width), oy = HudManager.resolveY(os, o, height);
                 int ow = HudManager.w(os, o), oh = HudManager.h(os, o);
                 for (int line : new int[]{ox, ox + ow}) {

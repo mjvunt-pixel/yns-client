@@ -159,7 +159,7 @@ function renderHudStatus() {
   const hudOn = s.mods['yns-hud'];
   const ready = s.version === HUD_VERSION && s.fabric && hudOn;
   if (ready) {
-    box.innerHTML = '<i class="dot ok"></i><span>YNS HUD is on. In game, press <kbd>Left Shift</kbd> to open the HUD menu.</span>';
+    box.innerHTML = '<i class="dot ok"></i><span>YNS HUD is on. In game, press <kbd>Right Shift</kbd> to open the HUD menu.</span>';
   } else {
     const why = s.version !== HUD_VERSION ? `the YNS HUD only works on Minecraft ${HUD_VERSION} (you picked ${esc(s.version || '?')})`
       : !s.fabric ? 'the YNS mod pack is switched off' : 'YNS HUD is switched off in Mods';

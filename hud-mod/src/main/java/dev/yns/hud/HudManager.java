@@ -35,7 +35,17 @@ public final class HudManager {
         new ChunkElement(),
         new EntitiesElement(),
         new PackElement(),
-        new DateElement()
+        new DateElement(),
+        new BlockInfoElement(),
+        new StopwatchElement(),
+        new CooldownsElement(),
+        new dev.yns.hud.feature.Zoom(),
+        new dev.yns.hud.feature.Freelook(),
+        new dev.yns.hud.feature.Crosshair(),
+        new dev.yns.hud.feature.Simple.Fullbright(),
+        new dev.yns.hud.feature.Simple.ToggleSprint(),
+        new dev.yns.hud.feature.Simple.ToggleSneak(),
+        new dev.yns.hud.feature.Simple.NoHurtCam()
     );
 
     /** Elements just switched on: moved to a free spot after their first draw (when their size is known). */
@@ -77,7 +87,7 @@ public final class HudManager {
         HudConfig cfg = HudConfig.get();
         for (HudElement o : ELEMENTS) {
             HudConfig.Slot os = cfg.slot(o);
-            if (o == e || !os.enabled) continue;
+            if (o == e || !os.enabled || !o.isHud()) continue;
             int ox = resolveX(os, o, sw), oy = resolveY(os, o, sh);
             if (x < ox + w(os, o) + 2 && ox < x + w + 2 && y < oy + h(os, o) + 2 && oy < y + h + 2) return true;
         }
@@ -101,6 +111,7 @@ public final class HudManager {
         if (mc.player == null) return;
         TeamClient.tick(mc);
         CombatTracker.tick(mc);
+        for (HudElement e : ELEMENTS) if (e instanceof FeatureModule f) f.tick(mc);
         if (mc.options.hudHidden || mc.getDebugHud().shouldShowDebugHud()) return;
         if (mc.currentScreen instanceof HudEditScreen || mc.currentScreen instanceof YnsMenuScreen) return; // they draw them itself
         renderAll(ctx, mc, showcase);
@@ -111,7 +122,7 @@ public final class HudManager {
         int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
         for (HudElement e : ELEMENTS) {
             HudConfig.Slot slot = cfg.slot(e);
-            if (!slot.enabled) continue;
+            if (!slot.enabled || !e.isHud()) continue;
             draw(ctx, mc, e, slot, resolveX(slot, e, sw), resolveY(slot, e, sh), editing);
             if (PENDING_PLACE.remove(e)) { placeFree(e, sw, sh); cfg.save(); }
         }
@@ -123,6 +134,8 @@ public final class HudManager {
             mc.setScreen(new YnsMenuScreen());
             return true;
         }
+        var sw = StopwatchElement.INSTANCE;
+        if (action == 1 && sw != null && sw.on() && mc.currentScreen == null && key == sw.key()) sw.press();
         return false;
     }
 }

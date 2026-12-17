@@ -12,6 +12,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Mouse.class)
 public class MouseMixin {
+    @Inject(method = "onMouseScroll", at = @At("HEAD"), cancellable = true)
+    private void yns$zoomScroll(long window, double h, double v, CallbackInfo ci) {
+        var z = dev.yns.hud.feature.Zoom.INSTANCE;
+        if (z != null && MinecraftClient.getInstance().currentScreen == null && z.scroll(v)) ci.cancel();
+    }
+
     @Inject(method = "onMouseButton", at = @At("HEAD"))
     private void yns$onMouseButton(long window, MouseInput input, int action, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();

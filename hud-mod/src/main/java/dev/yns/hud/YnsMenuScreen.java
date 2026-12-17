@@ -54,7 +54,8 @@ public class YnsMenuScreen extends Screen {
     );
 
     private HudElement selected;          // non-null = settings page for this module
-    private boolean draggingScale, listeningForKey;
+    private boolean draggingScale, listeningForKey, listeningForModuleKey;
+    private int tab;   // 0 all, 1 HUD, 2 mods
     private double scroll;
     private String query = "";
     private TextFieldWidget search;
@@ -119,6 +120,18 @@ public class YnsMenuScreen extends Screen {
         String key = listeningForKey ? "§bPress a key..." : "Menu key: §f" + keyName();
         boolean kh = Draw.in(mx, my, px + 10, fy + 6, textRenderer.getWidth(key) + 8, 14);
         ctx.drawTextWithShadow(textRenderer, key, px + 10, fy + 8, kh ? Draw.CYAN : Draw.MUTED);
+        if (selected == null) {
+            String[] tabs = {"All", "HUD", "Mods"};
+            int tx = px + pw / 2 - 52;
+            for (int i = 0; i < 3; i++) {
+                int w = textRenderer.getWidth(tabs[i]) + 12;
+                boolean th = Draw.in(mx, my, tx, fy + 5, w, 14);
+                Draw.rect(ctx, tx, fy + 5, w, 14, tab == i ? 0xFF3A2C66 : th ? 0xFF2A2340 : 0xFF1A1726);
+                Draw.outline(ctx, tx, fy + 5, w, 14, tab == i ? Draw.PURPLE : LINE);
+                ctx.drawTextWithShadow(textRenderer, tabs[i], tx + 6, fy + 8, Draw.WHITE);
+                tx += w + 4;
+            }
+        }
         long on = HudManager.ELEMENTS.stream().filter(e -> HudConfig.get().slot(e).enabled).count();
         String count = on + "/" + HudManager.ELEMENTS.size() + " enabled";
         ctx.drawTextWithShadow(textRenderer, count, px + pw - 10 - textRenderer.getWidth(count), fy + 8, Draw.MUTED);
@@ -138,12 +151,13 @@ public class YnsMenuScreen extends Screen {
         String q = query.trim().toLowerCase();
         List<HudElement> list = new ArrayList<>();
         for (HudElement e : HudManager.ELEMENTS) {
+            if (tab == 1 && !e.isHud() || tab == 2 && e.isHud()) continue;
             if (q.isEmpty() || e.name.toLowerCase().contains(q) || desc(e).toLowerCase().contains(q)) list.add(e);
         }
         return list;
     }
 
-    private static String desc(HudElement e) { return DESC.getOrDefault(e.id, ""); }
+    private static String desc(HudElement e) { return DESC.getOrDefault(e.id, e.description()); }
 
     private int cols() { return Math.max(1, (pw - 20 + GAP) / (TILE_W + GAP)); }
 
@@ -191,6 +205,21 @@ public class YnsMenuScreen extends Screen {
     }
 
     // settings page layout
+    private enum Row { ENABLED, KEY, SIZE, BACKGROUND, TEXT, ACCENT, STYLE, RESET }
+
+    private List<Row> rows(HudElement e) {
+        List<Row> r = new ArrayList<>();
+        r.add(Row.ENABLED);
+        if (e.defaultKey() != -1) r.add(Row.KEY);
+        if (e.usesSize()) r.add(Row.SIZE);
+        if (e.isHud()) r.add(Row.BACKGROUND);
+        if (e.usesColor()) r.add(Row.TEXT);
+        if (e.isHud()) r.add(Row.ACCENT);
+        if (e.modes() != null) r.add(Row.STYLE);
+        r.add(Row.RESET);
+        return r;
+    }
+
     private int sx() { return px + 16; }
     private int rowY(int row) { return bodyTop() + 20 + row * 20; }
     private static final int TRACK_W = 120;
@@ -203,46 +232,69 @@ public class YnsMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, desc(selected), sx() + 56 + textRenderer.getWidth("§l" + selected.name), bodyTop() + 1, Draw.MUTED);
 
         int lx = sx(), cx = sx() + 90;
-        ctx.drawTextWithShadow(textRenderer, "Enabled", lx, rowY(0) + 1, Draw.WHITE);
-        toggle(ctx, cx, rowY(0), s.enabled);
-
-        ctx.drawTextWithShadow(textRenderer, "Size", lx, rowY(1) + 1, Draw.WHITE);
-        Draw.rect(ctx, cx, rowY(1) + 4, TRACK_W, 2, OFF);
-        float t = (s.scale - 0.5f) / 1.5f;
-        ctx.fillGradient(cx, rowY(1) + 4, cx + (int) (TRACK_W * t), rowY(1) + 6, Draw.PURPLE, Draw.CYAN);
-        Draw.rect(ctx, cx + (int) (TRACK_W * t) - 3, rowY(1), 6, 10, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Math.round(s.scale * 100) + "%", cx + TRACK_W + 8, rowY(1) + 1, Draw.MUTED);
-
-        ctx.drawTextWithShadow(textRenderer, "Background", lx, rowY(2) + 1, Draw.WHITE);
-        toggle(ctx, cx, rowY(2), s.background);
-
-        ctx.drawTextWithShadow(textRenderer, "Text colour", lx, rowY(3) + 1, Draw.WHITE);
-        swatches(ctx, cx, rowY(3), s.textColor);
-        ctx.drawTextWithShadow(textRenderer, "Accent", lx, rowY(4) + 1, Draw.WHITE);
-        swatches(ctx, cx, rowY(4), s.accent);
-
-        if (selected.modes() != null) {
-            ctx.drawTextWithShadow(textRenderer, "Style", lx, rowY(5) + 1, Draw.WHITE);
-            String m = "‹  " + selected.modes()[Math.floorMod(s.mode, selected.modes().length)] + "  ›";
-            boolean mh = Draw.in(mx, my, cx, rowY(5) - 2, 90, 14);
-            Draw.rect(ctx, cx, rowY(5) - 2, 90, 14, mh ? 0xFF2A2340 : 0xFF1A1726);
-            Draw.outline(ctx, cx, rowY(5) - 2, 90, 14, mh ? Draw.PURPLE : LINE);
-            ctx.drawCenteredTextWithShadow(textRenderer, m, cx + 45, rowY(5) + 1, Draw.WHITE);
+        List<Row> rows = rows(selected);
+        for (int i = 0; i < rows.size(); i++) {
+            int y = rowY(i);
+            switch (rows.get(i)) {
+                case ENABLED -> { label(ctx, "Enabled", lx, y); toggle(ctx, cx, y, s.enabled); }
+                case KEY -> {
+                    label(ctx, "Key", lx, y);
+                    String k = listeningForModuleKey ? "Press a key..." : keyName(selected.key());
+                    button(ctx, mx, my, cx, y - 2, 90, k);
+                }
+                case SIZE -> {
+                    label(ctx, "Size", lx, y);
+                    Draw.rect(ctx, cx, y + 4, TRACK_W, 2, OFF);
+                    float t = (s.scale - 0.5f) / 1.5f;
+                    ctx.fillGradient(cx, y + 4, cx + (int) (TRACK_W * t), y + 6, Draw.PURPLE, Draw.CYAN);
+                    Draw.rect(ctx, cx + (int) (TRACK_W * t) - 3, y, 6, 10, 0xFFFFFFFF);
+                    ctx.drawTextWithShadow(textRenderer, Math.round(s.scale * 100) + "%", cx + TRACK_W + 8, y + 1, Draw.MUTED);
+                }
+                case BACKGROUND -> { label(ctx, "Background", lx, y); toggle(ctx, cx, y, s.background); }
+                case TEXT -> { label(ctx, selected.isHud() ? "Text colour" : "Colour", lx, y); swatches(ctx, cx, y, s.textColor); }
+                case ACCENT -> { label(ctx, "Accent", lx, y); swatches(ctx, cx, y, s.accent); }
+                case STYLE -> {
+                    label(ctx, "Style", lx, y);
+                    button(ctx, mx, my, cx, y - 2, 90, "‹  " + selected.modes()[Math.floorMod(s.mode, selected.modes().length)] + "  ›");
+                }
+                case RESET -> {
+                    String reset = selected.isHud() ? "Reset position & style" : "Reset settings";
+                    int w = textRenderer.getWidth(reset) + 12;
+                    boolean rh = Draw.in(mx, my, lx, y, w, 14);
+                    Draw.rect(ctx, lx, y, w, 14, rh ? 0xFF3A1A22 : 0xFF1A1726);
+                    Draw.outline(ctx, lx, y, w, 14, rh ? 0xFFFF6B6B : LINE);
+                    ctx.drawTextWithShadow(textRenderer, reset, lx + 6, y + 3, Draw.WHITE);
+                }
+            }
         }
 
-        String reset = "Reset position & style";
-        boolean rh = Draw.in(mx, my, lx, rowY(6), textRenderer.getWidth(reset) + 12, 14);
-        Draw.rect(ctx, lx, rowY(6), textRenderer.getWidth(reset) + 12, 14, rh ? 0xFF3A1A22 : 0xFF1A1726);
-        Draw.outline(ctx, lx, rowY(6), textRenderer.getWidth(reset) + 12, 14, rh ? 0xFFFF6B6B : LINE);
-        ctx.drawTextWithShadow(textRenderer, reset, lx + 6, rowY(6) + 3, Draw.WHITE);
-
-        // live preview
+        // live preview (HUDs) or a short explanation (mods)
         int pvx = px + pw - 130, pvy = rowY(0);
-        ctx.drawTextWithShadow(textRenderer, "Preview", pvx, pvy - 12, Draw.MUTED);
+        ctx.drawTextWithShadow(textRenderer, selected.isHud() ? "Preview" : "About", pvx, pvy - 12, Draw.MUTED);
         Draw.outline(ctx, pvx - 4, pvy - 2, 120, bodyBottom() - pvy - 2, LINE);
-        ctx.enableScissor(pvx - 3, pvy - 1, pvx + 115, bodyBottom() - 5);
-        HudManager.draw(ctx, client, selected, s, pvx, pvy + 2, true);
-        ctx.disableScissor();
+        if (selected.isHud()) {
+            ctx.enableScissor(pvx - 3, pvy - 1, pvx + 115, bodyBottom() - 5);
+            HudManager.draw(ctx, client, selected, s, pvx, pvy + 2, true);
+            ctx.disableScissor();
+        } else {
+            String about = desc(selected) + (selected.defaultKey() != -1 ? ". Key: " + keyName(selected.key()) + "." : ".");
+            int ty = pvy + 2;
+            for (var line : textRenderer.wrapLines(Text.literal(about), 110)) {
+                ctx.drawTextWithShadow(textRenderer, line, pvx, ty, Draw.WHITE);
+                ty += 11;
+            }
+        }
+    }
+
+    private void label(DrawContext ctx, String text, int x, int y) {
+        ctx.drawTextWithShadow(textRenderer, text, x, y + 1, Draw.WHITE);
+    }
+
+    private void button(DrawContext ctx, int mx, int my, int x, int y, int w, String text) {
+        boolean h = Draw.in(mx, my, x, y, w, 14);
+        Draw.rect(ctx, x, y, w, 14, h ? 0xFF2A2340 : 0xFF1A1726);
+        Draw.outline(ctx, x, y, w, 14, h ? Draw.PURPLE : LINE);
+        ctx.drawCenteredTextWithShadow(textRenderer, text, x + w / 2, y + 3, Draw.WHITE);
     }
 
     private void swatches(DrawContext ctx, int x, int y, int current) {
@@ -277,7 +329,16 @@ public class YnsMenuScreen extends Screen {
                 return true;
             }
             int fy = py + ph - FOOTER;
-            if (Draw.in(mx, my, px + 10, fy + 6, 140, 14)) { listeningForKey = true; return true; }
+            if (selected == null) {
+                String[] tabs = {"All", "HUD", "Mods"};
+                int tx = px + pw / 2 - 52;
+                for (int i = 0; i < 3; i++) {
+                    int w = textRenderer.getWidth(tabs[i]) + 12;
+                    if (Draw.in(mx, my, tx, fy + 5, w, 14)) { tab = i; scroll = 0; return true; }
+                    tx += w + 4;
+                }
+            }
+            if (Draw.in(mx, my, px + 10, fy + 6, 120, 14)) { listeningForKey = true; return true; }
 
             if (selected == null) {
                 if (my >= bodyTop() && my < bodyBottom()) {
@@ -297,21 +358,27 @@ public class YnsMenuScreen extends Screen {
                 HudConfig.Slot s = cfg.slot(selected);
                 int cx = sx() + 90;
                 if (Draw.in(mx, my, sx() - 4, bodyTop() - 2, 50, 14)) { open(null); return true; }
-                if (Draw.in(mx, my, cx, rowY(0) - 2, 24, 14)) { toggleModule(selected); return true; }
-                if (Draw.in(mx, my, cx - 4, rowY(1) - 3, TRACK_W + 8, 16)) { draggingScale = true; setScale(mx); return true; }
-                if (Draw.in(mx, my, cx, rowY(2) - 2, 24, 14)) { s.background = !s.background; cfg.save(); return true; }
-                int c = swatchAt(mx, my, cx, rowY(3));
-                if (c != 0) { s.textColor = c; cfg.save(); return true; }
-                c = swatchAt(mx, my, cx, rowY(4));
-                if (c != 0) { s.accent = c; cfg.save(); return true; }
-                if (selected.modes() != null && Draw.in(mx, my, cx, rowY(5) - 2, 90, 14)) {
-                    s.mode = Math.floorMod(s.mode + (mx < cx + 45 ? -1 : 1), selected.modes().length);
-                    cfg.save();
-                    return true;
-                }
-                if (Draw.in(mx, my, sx(), rowY(6), textRenderer.getWidth("Reset position & style") + 12, 14)) {
-                    cfg.resetSlot(selected);
-                    return true;
+                List<Row> rows = rows(selected);
+                for (int i = 0; i < rows.size(); i++) {
+                    int y = rowY(i);
+                    switch (rows.get(i)) {
+                        case ENABLED -> { if (Draw.in(mx, my, cx, y - 2, 24, 14)) { toggleModule(selected); return true; } }
+                        case KEY -> { if (Draw.in(mx, my, cx, y - 2, 90, 14)) { listeningForModuleKey = true; return true; } }
+                        case SIZE -> { if (Draw.in(mx, my, cx - 4, y - 3, TRACK_W + 8, 16)) { draggingScale = true; setScale(mx); return true; } }
+                        case BACKGROUND -> { if (Draw.in(mx, my, cx, y - 2, 24, 14)) { s.background = !s.background; cfg.save(); return true; } }
+                        case TEXT -> { int c = swatchAt(mx, my, cx, y); if (c != 0) { s.textColor = c; cfg.save(); return true; } }
+                        case ACCENT -> { int c = swatchAt(mx, my, cx, y); if (c != 0) { s.accent = c; cfg.save(); return true; } }
+                        case STYLE -> {
+                            if (Draw.in(mx, my, cx, y - 2, 90, 14)) {
+                                s.mode = Math.floorMod(s.mode + (mx < cx + 45 ? -1 : 1), selected.modes().length);
+                                cfg.save();
+                                return true;
+                            }
+                        }
+                        case RESET -> {
+                            if (Draw.in(mx, my, sx(), y, 130, 14)) { cfg.resetSlot(selected); return true; }
+                        }
+                    }
                 }
             }
         }
@@ -341,9 +408,13 @@ public class YnsMenuScreen extends Screen {
     /** Used by the in-game test: open a module's settings page. */
     public void openForTest(HudElement e) { open(e); }
 
+    /** Used by the in-game test: switch the All / HUD / Mods tab. */
+    public void tabForTest(int t) { tab = t; scroll = 0; }
+
     private void open(HudElement e) {
         selected = e;
         draggingScale = false;
+        listeningForModuleKey = false;
         search.visible = e == null;
         search.setFocused(false);
         setFocused(null);
@@ -380,6 +451,13 @@ public class YnsMenuScreen extends Screen {
     public boolean keyPressed(KeyInput input) {
         int key = input.key();
         HudConfig cfg = HudConfig.get();
+        if (listeningForModuleKey && selected != null) {
+            listeningForModuleKey = false;
+            HudConfig.Slot s = cfg.slot(selected);
+            s.key = key == GLFW.GLFW_KEY_ESCAPE ? -1 : key;
+            cfg.save();
+            return true;
+        }
         if (listeningForKey) {
             listeningForKey = false;
             if (key != GLFW.GLFW_KEY_ESCAPE) { cfg.menuKey = key; cfg.save(); }
@@ -390,8 +468,11 @@ public class YnsMenuScreen extends Screen {
         return super.keyPressed(input);
     }
 
-    private String keyName() {
-        return InputUtil.fromKeyCode(new KeyInput(HudConfig.get().menuKey, 0, 0)).getLocalizedText().getString();
+    private String keyName() { return keyName(HudConfig.get().menuKey); }
+
+    private static String keyName(int key) {
+        if (key == -1) return "None";
+        return InputUtil.fromKeyCode(new KeyInput(key, 0, 0)).getLocalizedText().getString();
     }
 
     @Override
